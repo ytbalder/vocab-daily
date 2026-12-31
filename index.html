@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="單字日常">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#1c2536">
+<title>單字日常：英文複習</title>
+<meta name="claude:search" content="英文複習與背單字的試用版網頁 app，可選 A2、B1、B2、多益程度，有單字卡、配對樂、拼字、聽力、限時挑戰等玩法。附中文解釋、點字查詢、統測與學測仿真練習、錯題本。">
+<style>
+:root{--bg:#f7f6f3;--card:#fff;--ink:#1d2130;--mute:#6b7080;--line:#e8e6df;--brand:#3b4cca;--on:#fff;--hi:#ffe45c;--ok:#157a4a;--okb:#def3e6;--no:#c0362c;--nob:#fbe4e1;--shadow:0 2px 10px #1d213012}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11131a;--card:#1b1e29;--ink:#eef0f6;--mute:#9aa0b2;--line:#2c3040;--brand:#a5b1ff;--on:#11131a;--hi:#6b5a00;--ok:#6fd8a0;--okb:#143626;--no:#ff8b80;--nob:#43201d;--shadow:none}}
+:root[data-theme=dark]{--bg:#11131a;--card:#1b1e29;--ink:#eef0f6;--mute:#9aa0b2;--line:#2c3040;--brand:#a5b1ff;--on:#11131a;--hi:#6b5a00;--ok:#6fd8a0;--okb:#143626;--no:#ff8b80;--nob:#43201d;--shadow:none}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;min-height:44px;transition:transform .12s}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.w:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button:disabled{cursor:default}
+.pri{background:var(--brand);border-color:var(--brand);color:var(--on);font-weight:700}
+#wrap{max-width:560px;margin:0 auto;padding:20px 16px 96px;animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-size:1.6rem;line-height:1.3;letter-spacing:.02em}h1 mark{background:linear-gradient(transparent 62%,var(--hi) 62%);color:inherit}
+h2{font-size:.95rem;margin:22px 0 10px;color:var(--mute)}
+.mute{color:var(--mute);font-size:.875rem}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+.stack{display:grid;gap:10px;margin-top:16px}
+.row-btn{display:flex;align-items:center;gap:14px;text-align:left;width:100%;border:0;box-shadow:var(--shadow);padding:14px 16px;border-radius:18px}
+.row-btn b{display:block}.row-btn small{color:var(--mute);display:block;line-height:1.4}
+.row-btn>span:nth-child(2){flex:1;min-width:0}
+.row-btn>i{font-style:normal;color:var(--mute)}
+.badge{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:1.05rem;background:hsl(var(--h) 70% 55% / .16);color:var(--ink);flex:none}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{border:0;box-shadow:var(--shadow);text-align:left;padding:14px;border-radius:18px;min-width:0}
+.tile b{display:block;overflow-wrap:anywhere}.tile small{color:var(--mute);display:block;line-height:1.4}.tile .ico{font-size:1.6rem}
+.bar{height:5px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.bar u{display:block;height:100%;background:var(--brand)}
+.seg{display:flex;background:var(--line);border-radius:14px;padding:4px;gap:4px;margin:14px 0}
+.seg button{flex:1;border:0;background:none;min-height:38px;padding:6px}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:800;box-shadow:var(--shadow)}
+.folder{position:relative;margin-top:26px;border:0;width:100%;text-align:left;border-radius:0 18px 18px 18px;background:hsl(40 90% 60% / .28);padding:18px}
+.folder::before{content:"";position:absolute;left:0;top:-13px;width:96px;height:14px;border-radius:12px 12px 0 0;background:hsl(40 90% 60% / .28)}
+.folder b{font-size:1.2rem;display:block}.folder .peek{font-size:1.5rem;letter-spacing:.3em;display:block;margin-top:6px}
+.opts{display:grid;gap:8px}.opts button{text-align:left}
+button.ok{background:var(--okb);border-color:var(--ok);color:var(--ok);font-weight:700}
+button.no{background:var(--nob);border-color:var(--no);color:var(--no)}
+button.sel{border-color:var(--brand);border-width:3px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:8px}
+.top b{text-align:center;flex:1}
+.big{font-size:2rem;font-weight:800;text-align:center;overflow-wrap:anywhere}
+.flash{width:100%;min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:10px;text-align:center;margin-bottom:12px;border:0;animation:flip .22s ease-out}
+@keyframes flip{from{transform:rotateX(70deg);opacity:.4}}
+.row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}.match button{min-height:64px;overflow-wrap:anywhere}
+.done{visibility:hidden}
+select,input[type=text],textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:16px}
+.fb{margin-top:12px;border-left:5px solid var(--brand);padding:10px 14px;background:var(--card);border-radius:0 12px 12px 0;white-space:pre-line}
+.pass{white-space:pre-line;line-height:2}
+.w{cursor:pointer;border-radius:3px}.w:active{background:var(--hi)}
+.blank{background:var(--hi);border-radius:6px;padding:0 8px;font-weight:700;border:0;min-height:0}
+.letters{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px 0}.letters button{min-width:44px;font-weight:700;font-size:1.2rem}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:4px 4px calc(4px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:112px;border:0;background:none;color:var(--mute);font-size:.75rem;padding:4px 2px;line-height:1.35}
+nav button span{display:block;font-size:1.25rem}
+nav button[aria-current=page]{color:var(--brand);font-weight:800}
+#pop{position:fixed;left:12px;right:12px;bottom:80px;max-width:536px;margin:0 auto;background:var(--card);border:2px solid var(--brand);border-radius:18px;padding:14px;z-index:6;box-shadow:0 8px 30px #0004}
+#pop[hidden]{display:none}
+a{color:var(--brand)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.row-btn[aria-pressed=true]{outline:2.5px solid var(--brand)}
+.row-btn[aria-pressed] >i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.9rem;font-weight:800}
+.row-btn[aria-pressed=true]>i{background:var(--brand);border-color:var(--brand);color:var(--on)}
+.sticky{position:sticky;bottom:76px;margin-top:14px}.sticky button{width:100%;box-shadow:0 6px 20px #0003;min-height:52px}
+.deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.deck button{flex:0 0 100%;scroll-snap-align:center;min-height:190px;border:0;box-shadow:var(--shadow);border-radius:20px;font-size:1.8rem;font-weight:700;overflow-wrap:anywhere}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}.modes button{font-weight:700;border:0;box-shadow:var(--shadow);min-height:58px;text-align:left}
+.term{display:flex;gap:10px;align-items:center;padding:12px 14px;margin-bottom:8px}.term>div{flex:1;min-width:0;overflow-wrap:anywhere}.term button{border:0;background:none;padding:4px;min-width:44px;font-size:1.2rem}
+.swipe{touch-action:pan-y;user-select:none;-webkit-user-select:none;position:relative}
+.count{display:flex;justify-content:space-between;margin-bottom:10px;font-weight:800}.count span{border-radius:99px;padding:2px 14px}
+.q{margin-bottom:18px}
+:root,:root[data-theme=light],:root[data-theme=dark]{--bg:#1c2536;--card:#273248;--ink:#eef0f6;--mute:#a9b2c6;--line:#3a4761;--brand:#a5b1ff;--on:#11131a;--hi:#6b5a00;--ok:#6fd8a0;--okb:#143626;--no:#ff8b80;--nob:#43201d;--shadow:none;color-scheme:dark}
+html{background:#1c2536}body{background:transparent}
+#bgimg{position:fixed;left:15%;right:15%;bottom:calc(76px + env(safe-area-inset-bottom));height:32vh;background:center bottom/contain no-repeat;z-index:-1;pointer-events:none}
+body.hasbg{padding-bottom:calc(32vh + 90px);--card:#273248b8}
+#pop,.tabs,nav{--card:#273248}
+body{padding-top:env(safe-area-inset-top)}
+</style>
+</head>
+<body>
+<main id="wrap"></main>
+<div id="pop" hidden role="dialog" aria-label="單字解釋"></div>
+<nav aria-label="主選單"></nav>
+<script src="words.js"></script>
+<script src="groups.js"></script>
+<script>
+// 單字：word|詞性|中文|例句（含原形單字）|例句中譯
+const BANK={
+PH:`
+look for|phr.|尋找|I am here to look for my keys.|我來這裡找我的鑰匙。
+look after|phr.|照顧|Can you look after my dog this weekend?|這週末你可以照顧我的狗嗎？
+look forward to|phr.|期待|I look forward to the summer vacation.|我期待暑假。
+give up|phr.|放棄|Never give up on your dream.|永遠不要放棄你的夢想。
+turn on|phr.|打開（電器）|Please turn on the light.|請開燈。
+turn off|phr.|關掉（電器）|Remember to turn off the computer.|記得關電腦。
+turn down|phr.|調低；拒絕|Could you turn down the music?|可以把音樂轉小聲嗎？
+put on|phr.|穿上；戴上|You should put on a coat.|你應該穿上外套。
+take off|phr.|脫下；起飛|Please take off your shoes here.|請在這裡脫鞋。
+take care of|phr.|照顧；處理|Nurses take care of patients.|護理師照顧病人。
+take part in|phr.|參加|Many students take part in the contest.|很多學生參加比賽。
+take place|phr.|舉行；發生|The fair will take place in May.|展覽將在五月舉行。
+find out|phr.|查明；發現|We need to find out the truth.|我們需要查明真相。
+figure out|phr.|想出；弄清楚|I cannot figure out this problem.|我想不通這個問題。
+fill out|phr.|填寫（表格）|Please fill out this form.|請填寫這張表格。
+hand in|phr.|繳交|You must hand in your report today.|你今天必須交報告。
+pick up|phr.|撿起；接送|I will pick up my sister at five.|我五點去接我妹妹。
+drop off|phr.|讓…下車；送到|Can you drop off the package for me?|你可以幫我把包裹送去嗎？
+show up|phr.|出現；到場|He did not show up at the party.|他沒有出現在派對上。
+set up|phr.|設立；架設|They plan to set up a new company.|他們計畫成立新公司。
+run out of|phr.|用完|We may run out of time.|我們可能會沒時間。
+get along with|phr.|與…相處融洽|I get along with my classmates.|我和同學相處融洽。
+catch up with|phr.|趕上|Study hard to catch up with others.|用功讀書趕上別人。
+keep up with|phr.|跟上|It is hard to keep up with the news.|要跟上新聞很難。
+come up with|phr.|想出（點子）|Can you come up with a better idea?|你能想出更好的點子嗎？
+put off|phr.|延後|Don't put off your homework.|別拖延作業。
+call off|phr.|取消|They had to call off the game.|他們不得不取消比賽。
+carry out|phr.|執行|The team will carry out the plan.|團隊將執行這個計畫。
+deal with|phr.|處理|She knows how to deal with stress.|她知道如何處理壓力。
+depend on|phr.|依靠；視…而定|Prices depend on the season.|價格視季節而定。
+focus on|phr.|專注於|You should focus on your studies.|你應該專注於課業。
+belong to|phr.|屬於|Does this bag belong to you?|這個包包是你的嗎？
+suffer from|phr.|受…之苦|Some people suffer from headaches.|有些人受頭痛所苦。
+result in|phr.|導致|Careless driving may result in accidents.|開車不小心可能導致車禍。
+result from|phr.|起因於|Many health problems result from stress.|許多健康問題起因於壓力。
+lead to|phr.|導致|Hard work can lead to success.|努力能通往成功。
+apply for|phr.|申請|I want to apply for the job.|我想應徵這份工作。
+be interested in|phr.|對…感興趣|You may be interested in this club.|你可能會對這個社團有興趣。
+be good at|phr.|擅長|He must be good at math.|他一定很擅長數學。
+be famous for|phr.|以…聞名|Taiwan may be famous for its tea, but it has much more.|臺灣或許以茶聞名，但不只如此。
+be proud of|phr.|以…為榮|You should be proud of yourself.|你應該以自己為榮。
+be afraid of|phr.|害怕|Don't be afraid of making mistakes.|別害怕犯錯。
+be responsible for|phr.|負責|Who will be responsible for cleaning?|誰負責打掃？
+used to|phr.|過去常常|We used to live in Tainan.|我們以前住在臺南。
+get used to|phr.|習慣於|You will get used to the noise.|你會習慣這個噪音。
+as well as|phr.|以及|He speaks Japanese as well as English.|他會說日語和英語。
+in addition to|phr.|除了…之外（還）|He plays soccer in addition to baseball.|除了棒球，他還踢足球。
+instead of|phr.|而不是|Walk instead of taking the bus.|走路吧，別搭公車。
+because of|phr.|因為|We stayed home because of the typhoon.|因為颱風我們待在家。
+in spite of|phr.|儘管|They went out in spite of the rain.|儘管下雨他們還是出門了。
+according to|phr.|根據|The test is easy, according to Tom.|根據湯姆的說法，考試很簡單。
+on time|phr.|準時|Please arrive on time.|請準時到達。
+in time|phr.|及時|We got there just in time.|我們剛好及時趕到。
+in advance|phr.|事先|You need to book in advance.|你需要事先預訂。
+at least|phr.|至少|Sleep at least seven hours a day.|每天至少睡七小時。
+on purpose|phr.|故意|He did not break it on purpose.|他不是故意弄壞的。
+by accident|phr.|意外地|I deleted the file by accident.|我不小心刪了檔案。
+for example|phr.|例如|Some fruits, for example mangoes, are sweet.|有些水果很甜，例如芒果。
+as a result|phr.|因此|As a result, the flight was canceled.|因此班機取消了。
+on the other hand|phr.|另一方面|On the other hand, it is very cheap.|另一方面，它很便宜。
+`,
+A2:`
+borrow|v.|借入|Can I borrow your pen?|我可以借你的筆嗎？
+lend|v.|借出|Could you lend me some money?|你可以借我一些錢嗎？
+arrive|v.|抵達|We will arrive at the station soon.|我們很快就會抵達車站。
+choose|v.|選擇|You can choose any color you like.|你可以選任何喜歡的顏色。
+decide|v.|決定|It is hard to decide what to eat.|很難決定要吃什麼。
+forget|v.|忘記|Don't forget your homework.|別忘了你的作業。
+invite|v.|邀請|I want to invite you to my party.|我想邀請你參加我的派對。
+repair|v.|修理|He can repair old radios.|他會修理舊收音機。
+save|v.|儲存；節省|We should save water.|我們應該節約用水。
+spend|v.|花費|I spend two hours on homework.|我花兩小時寫作業。
+travel|v.|旅行|They travel to Japan every year.|他們每年到日本旅行。
+worry|v.|擔心|Please don't worry about me.|請別擔心我。
+busy|adj.|忙碌的|My mother is very busy today.|我媽媽今天很忙。
+cheap|adj.|便宜的|This bag is cheap but strong.|這個包包便宜又耐用。
+expensive|adj.|昂貴的|That watch is too expensive for me.|那支錶對我來說太貴了。
+dangerous|adj.|危險的|It is dangerous to swim here.|在這裡游泳很危險。
+famous|adj.|有名的|The city is famous for its food.|這座城市以美食聞名。
+healthy|adj.|健康的|Vegetables keep you healthy.|蔬菜讓你保持健康。
+quiet|adj.|安靜的|Please be quiet in the library.|在圖書館請保持安靜。
+useful|adj.|有用的|This map is very useful.|這張地圖很有用。
+weather|n.|天氣|The weather is nice today.|今天天氣很好。
+ticket|n.|票；車票|I bought a train ticket online.|我在網路上買了火車票。
+restaurant|n.|餐廳|This restaurant serves great noodles.|這家餐廳的麵很好吃。
+message|n.|訊息|She sent me a short message.|她傳給我一則簡訊。
+museum|n.|博物館|The museum opens at nine.|博物館九點開門。
+neighbor|n.|鄰居|Our neighbor has two dogs.|我們的鄰居養了兩隻狗。
+vacation|n.|假期|Where did you go on vacation?|你假期去哪裡了？
+medicine|n.|藥|Take this medicine after meals.|這個藥飯後服用。
+`,
+B1:`
+achieve|v.|達成；實現|You can achieve your goal with practice.|透過練習你能達成目標。
+affect|v.|影響|Too little sleep can affect your memory.|睡眠太少會影響記憶力。
+avoid|v.|避免|Try to avoid making the same mistake.|試著避免犯同樣的錯。
+compare|v.|比較|Let's compare the two phones.|我們來比較這兩支手機。
+complain|v.|抱怨|Customers often complain about the noise.|顧客常抱怨噪音。
+consider|v.|考慮|You should consider taking the train.|你應該考慮搭火車。
+encourage|v.|鼓勵|Teachers encourage students to ask questions.|老師鼓勵學生發問。
+improve|v.|改善；進步|I want to improve my English.|我想讓英文進步。
+include|v.|包含|The price does not include tax.|價格不含稅。
+increase|v.|增加|The store plans to increase its sales.|這家店計畫增加銷售額。
+reduce|v.|減少|We need to reduce plastic waste.|我們需要減少塑膠垃圾。
+prevent|v.|防止|Washing hands helps prevent disease.|洗手有助於預防疾病。
+protect|v.|保護|Helmets protect your head.|安全帽保護你的頭。
+provide|v.|提供|The hotel can provide free breakfast.|飯店可以提供免費早餐。
+recommend|v.|推薦|Can you recommend a good book?|你能推薦一本好書嗎？
+require|v.|需要；要求|These jobs require computer skills.|這些工作需要電腦技能。
+survive|v.|存活|Plants cannot survive without water.|植物沒有水無法存活。
+ability|n.|能力|She has the ability to solve hard problems.|她有解決難題的能力。
+advantage|n.|優點；優勢|Speaking English is a big advantage.|會說英文是一大優勢。
+environment|n.|環境|We must take care of the environment.|我們必須愛護環境。
+experience|n.|經驗|He has five years of work experience.|他有五年工作經驗。
+opportunity|n.|機會|This is a great opportunity to learn.|這是學習的好機會。
+pollution|n.|污染|Air pollution is a serious problem.|空氣污染是嚴重的問題。
+purpose|n.|目的|What is the purpose of your visit?|你此行的目的是什麼？
+skill|n.|技能|Cooking is a useful skill.|烹飪是實用的技能。
+technology|n.|科技|Technology changes our daily lives.|科技改變我們的日常生活。
+tradition|n.|傳統|Eating moon cakes is a tradition.|吃月餅是一項傳統。
+available|adj.|可取得的；有空的|Are tickets still available?|還有票嗎？
+common|adj.|常見的；共同的|Colds are common in winter.|感冒在冬天很常見。
+convenient|adj.|方便的|Online shopping is very convenient.|網購非常方便。
+creative|adj.|有創意的|We need a creative idea.|我們需要有創意的點子。
+necessary|adj.|必要的|It is necessary to wear a uniform.|穿制服是必要的。
+patient|adj.|有耐心的|A good teacher is patient.|好老師很有耐心。
+popular|adj.|受歡迎的|Bubble tea is popular around the world.|珍珠奶茶在全世界都很受歡迎。
+responsible|adj.|負責任的|Who is responsible for this project?|誰負責這個專案？
+similar|adj.|相似的|Our hobbies are very similar.|我們的嗜好很相似。
+especially|adv.|尤其|I love fruit, especially mangoes.|我喜歡水果，尤其是芒果。
+recently|adv.|最近|He has been very tired recently.|他最近很累。
+suddenly|adv.|突然地|The lights suddenly went out.|燈突然熄了。
+`,
+B2:`
+acquire|v.|獲得；習得|Children acquire language naturally.|兒童自然地習得語言。
+anticipate|v.|預期|We anticipate a large crowd tonight.|我們預期今晚人很多。
+contribute|v.|貢獻；促成|Everyone can contribute to the discussion.|每個人都可以為討論貢獻意見。
+demonstrate|v.|示範；證明|Let me demonstrate how it works.|我來示範它怎麼運作。
+distinguish|v.|分辨|It is hard to distinguish the twins.|很難分辨那對雙胞胎。
+eliminate|v.|消除|The new design will eliminate the problem.|新設計將消除這個問題。
+emphasize|v.|強調|I must emphasize the need for safety.|我必須強調安全的必要。
+evaluate|v.|評估|Judges will evaluate each project.|評審會評估每件作品。
+maintain|v.|維持；保養|It costs a lot to maintain a car.|養一台車要花很多錢。
+overcome|v.|克服|She worked hard to overcome her fear.|她努力克服恐懼。
+preserve|v.|保存；保護|We should preserve old buildings.|我們應該保存老建築。
+pursue|v.|追求|He left home to pursue his dream.|他離家追求夢想。
+abundant|adj.|豐富的；大量的|The island has abundant rainfall.|這座島雨量豐沛。
+accurate|adj.|準確的|The sensor gives accurate data.|這個感測器提供準確的數據。
+efficient|adj.|有效率的|LED lights are very efficient.|LED 燈很有效率。
+essential|adj.|不可或缺的|Water is essential to life.|水是生命不可或缺的。
+flexible|adj.|有彈性的|My work hours are flexible.|我的工作時間很彈性。
+reluctant|adj.|不情願的|He was reluctant to speak in public.|他不太願意公開發言。
+significant|adj.|顯著的；重要的|There was a significant change in prices.|價格有顯著的變化。
+sustainable|adj.|永續的|Bamboo is a sustainable material.|竹子是永續材料。
+vulnerable|adj.|脆弱的；易受害的|Old people are vulnerable to heat.|老年人容易受高溫傷害。
+consequence|n.|後果|Think about the consequence of your choice.|想想你的選擇會有什麼後果。
+controversy|n.|爭議|The new law caused a lot of controversy.|新法引起很大爭議。
+evidence|n.|證據|There is no evidence to support the claim.|沒有證據支持這個說法。
+incentive|n.|誘因；獎勵|A bonus is a strong incentive.|獎金是很強的誘因。
+perspective|n.|觀點|Try to see it from my perspective.|試著從我的觀點看。
+phenomenon|n.|現象|A rainbow is a natural phenomenon.|彩虹是一種自然現象。
+resource|n.|資源|Time is our most limited resource.|時間是我們最有限的資源。
+nevertheless|adv.|然而；儘管如此|It was raining; nevertheless, we went out.|雖然下雨，我們還是出門了。
+gradually|adv.|逐漸地|The pain will gradually disappear.|疼痛會逐漸消失。
+`,
+TOEIC:`
+agenda|n.|議程|What is on the agenda today?|今天的議程有什麼？
+applicant|n.|應徵者；申請人|Each applicant must send a resume.|每位應徵者都要寄履歷。
+appointment|n.|預約；約定|I have an appointment at three.|我三點有約。
+budget|n.|預算|We are over budget this month.|我們這個月超出預算了。
+client|n.|客戶|I will meet a client this afternoon.|我今天下午要見客戶。
+colleague|n.|同事|My colleague helped me with the report.|我的同事幫我做報告。
+contract|n.|合約|Please read the contract before you sign.|簽名前請先閱讀合約。
+deadline|n.|截止期限|The deadline is next Friday.|截止日是下週五。
+department|n.|部門|She works in the sales department.|她在業務部工作。
+discount|n.|折扣|Members get a ten percent discount.|會員享九折。
+employee|n.|員工|Every employee needs an ID card.|每位員工都需要識別證。
+equipment|n.|設備|The factory bought new equipment.|工廠買了新設備。
+invoice|n.|請款單；發貨單|We will send you an invoice by email.|我們會用電子郵件寄請款單給您。
+inventory|n.|庫存|The store checks its inventory weekly.|這家店每週盤點庫存。
+manufacturer|n.|製造商|The manufacturer offers a two-year warranty.|製造商提供兩年保固。
+receipt|n.|收據|Keep your receipt for returns.|退貨請保留收據。
+refund|n.|退款|I would like a refund, please.|我想要退款。
+reservation|n.|預訂|I made a reservation for two.|我訂了兩人的位子。
+resume|n.|履歷|Attach your resume to the email.|把履歷附在郵件裡。
+salary|n.|薪水|The job offers a good salary.|這份工作薪水不錯。
+schedule|n.|行程表|The schedule has been changed.|行程表更改了。
+shipment|n.|貨運；一批貨|Your shipment will arrive on Monday.|您的貨物星期一送達。
+supplier|n.|供應商|We are looking for a new supplier.|我們在找新的供應商。
+warranty|n.|保固|The warranty lasts for one year.|保固期一年。
+attend|v.|出席|All staff must attend the meeting.|全體員工必須出席會議。
+cancel|v.|取消|I need to cancel my flight.|我需要取消班機。
+confirm|v.|確認|Please confirm your order.|請確認您的訂單。
+deliver|v.|運送；遞交|We can deliver the goods tomorrow.|我們明天可以送貨。
+hire|v.|僱用|The company will hire ten engineers.|公司將僱用十名工程師。
+negotiate|v.|協商|We need to negotiate the price.|我們需要協商價格。
+postpone|v.|延期|They decided to postpone the event.|他們決定將活動延期。
+purchase|v.|購買|You can purchase tickets online.|你可以在網路上購票。
+`};
+
+// 題目用到、但不在主單字庫的字（點字查詢用）
+const GLOSS=`used=使用過的；get used to 表示習慣|goods=商品|besides=除了…之外（還）|likely=可能的|keeper=看守者（goat keeper 牧羊人）|convenience=便利|store=商店|house=房子|case=情況（in case 以防）|shoes=鞋子|recipe=食譜|baseball=棒球|exercising=運動|health=健康|helmet=安全帽|head=頭|produce=生產；農產品|pretend=假裝|jenny=珍妮（人名）|ten=十|experiment=實驗|expense=費用|clerk=店員|amy=艾咪（人名）|yesterday=昨天|yourself=你自己|tom=湯姆（人名）|mind=介意；心智|opened=打開|window=窗戶|sue=蘇（人名）|hot=熱的|never=絕不|afraid=害怕（I am afraid 恐怕）|congratulations=恭喜|sounds=聽起來|fun=有趣|ben=班（人名）|lisa=麗莎（人名）|twice=兩次|blocks=街區|o'clock=…點鐘|waiter=服務生|ken=肯（人名）|table=桌子|everyone=每個人|near=在…附近|cut=削減；切|threw=丟（throw 過去式）|thrown=丟（throw 過去分詞）|whose=誰的；…的|whom=誰（受格）|although=雖然|unless=除非|service=服務|note=注意|done=完成（do 過去分詞）|share=分享|main=主要的|old=舊的；年老的|announce=宣布|nothing=沒有東西|dollars=元|members=會員|pay=付款|leave=離開；留下|important=重要的|english=英文|tired=疲累的|finish=完成|homework=作業|exercise=運動|tomorrow=明天|trip=旅行|prove=證明|theory=理論|lacked=缺乏|solid=扎實的|practice=練習|mia=米亞（人名）|finally=終於|fear=恐懼|speaking=說話|public=公眾（in public 公開）|overcame=克服（overcome 過去式）|rainfall=降雨量|ideal=理想的|rice=稻米|twins=雙胞胎|alike=相像的|father=父親|hardly=幾乎不|team=團隊|active=積極的|member=成員|reading=閱讀|different=不同的|issue=議題|wider=更寬廣的|sun=太陽|down=向下|set=設置；（日）落|stands=攤位|gather=聚集|wide=寬廣的|variety=多樣（a variety of 各式各樣的）|complete=完整的；完成|several=幾個|languages=語言|unlike=不像|despite=儘管|except=除了…以外（不包含）|far=遠；遠遠地|honey=蜂蜜|fly=飛|allows=使…能夠|third=三分之一；第三|process=過程|recent=最近的|believe=相信|factors=因素|ordinary=一般的|sharply=急遽地|politely=有禮貌地|hotter=更熱的|inside=在裡面|less=較少的|air=空氣|conditioning=調節（air conditioning 空調）|lowers=降低|risk=風險|storms=暴風雨|hold=承受；握住|extra=額外的|roads=道路|directly=直接地|example=例子|late=晚的|eight=八|full=完整的|organizes=整理|therefore=因此|short=短的|followed=接著|given=給（give 過去分詞）|shorter=較短的|advice=建議|writer=作者|briefly=簡短地|weekends=週末|ethiopia=衣索比亞|certain=某些|seventeenth=第十七|met=會面（meet 過去式）|discuss=討論|coffee-growing=種咖啡的|discussed=討論|european=歐洲的|discovered=發現|unknown=未知的|advance=進步|everyone's=每個人的|responsibility=責任|a=一個|about=關於；大約|after=在…之後|again=再次|all=全部|also=也|always=總是|am=是|an=一個|and=和；並且|another=另一個|any=任何|are=是|around=在…周圍|as=如同；當|ask=詢問；要求|at=在|back=回到；後面|bag=袋子|be=是|because=因為|been=be 的過去分詞|before=在…之前|begin=開始|best=最好的|better=較好的|between=在…之間|book=書；預訂|both=兩者|bring=帶來|but=但是|buy=買|by=藉由；在…之前|call=打電話；稱呼|can=能夠|car=汽車|check=檢查；支票|city=城市|class=班級；課|clean=清潔；乾淨的|close=關閉；接近的|come=來|cost=花費；成本|could=can 的過去式；可以|customer=顧客|dear=親愛的|day=天|did=do 的過去式|do=做|does=do 的第三人稱|doesn't=不（does not）|don't=不要（do not）|during=在…期間|each=每一個|early=早的|easy=容易的|eat=吃|enough=足夠的|even=甚至|every=每個|family=家庭|feel=感覺|few=少數的|find=找到|first=第一；首先|food=食物|for=為了；持續|free=免費的；有空的|friend=朋友|from=從|get=得到|give=給|go=去|good=好的|had=have 的過去式|has=有（第三人稱）|have=有|he=他|help=幫助|her=她的|here=這裡|him=他（受格）|his=他的|home=家|hour=小時|how=如何|however=然而|i=我|i'd=我想（I would）|i'm=我是（I am）|i'll=我將（I will）|if=如果|in=在…裡|instead=反而；代替|into=進入|is=是|it=它|it's=它是|its=它的|just=剛才；只是|keep=保持|know=知道|last=上一個；持續|later=之後|learn=學習|let=讓|let's=讓我們|like=喜歡；像|little=小的；很少|long=長的|look=看|lot=許多（a lot）|make=製作；使|many=許多|may=可能；可以|me=我（受格）|more=更多|most=最多；大部分|much=很多|must=必須|my=我的|need=需要|new=新的|next=下一個|no=不；沒有|not=不|now=現在|of=…的|off=離開；折扣|often=常常|on=在…上|one=一個|only=只有|or=或者|other=其他的|our=我們的|out=在外|over=超過；在…上方|own=自己的|people=人們|place=地方；放置|please=請|problem=問題|put=放|really=真的|right=正確的；右邊|same=相同的|say=說|school=學校|see=看見|she=她|should=應該|since=自從；因為|so=所以；如此|some=一些|someone=某人|something=某事物|soon=很快|start=開始|still=仍然|student=學生|such=如此的（such as 例如）|take=拿；花費|than=比|thank=感謝|that=那個|the=這個（定冠詞）|their=他們的|them=他們（受格）|then=然後|there=那裡|these=這些|they=他們|thing=事物|think=想；認為|this=這個|those=那些|though=雖然|through=穿過；透過|time=時間|to=到；向|today=今天|too=太；也|try=嘗試|two=二|under=在…之下|until=直到|up=向上|us=我們（受格）|use=使用|usual=通常的|very=非常|want=想要|was=is 的過去式|way=方式；路|we=我們|week=週|well=好地|were=are 的過去式|what=什麼|when=何時；當…時|where=哪裡|which=哪一個|while=當…時；然而|who=誰|why=為什麼|will=將會|with=和；帶有|without=沒有|work=工作|worker=工人；員工|would=will 的過去式；會|year=年|yes=是的|you=你|your=你的|yet=尚未；然而|there's=有（there is）|isn't=不是|can't=不能|won't=不會|that's=那是|you're=你是|we're=我們是
+|hello=哈囉|hi=嗨|sir=先生|ma'am=女士|sure=當然|sorry=抱歉|thanks=謝謝|welcome=歡迎；不客氣|size=尺寸|wear=穿戴|jacket=夾克|medium=中號的|fit=合身；適合|room=房間；空間|fitting=試穿的|left=左邊；剩下|corner=角落|try on=試穿|miss=錯過；想念|bus=公車|minute=分鐘|hurry=趕快|line=路線；線|stop=停止；站|library=圖書館|due=到期的|return=歸還|renew=續借；更新|card=卡片|headache=頭痛|since this morning=從今天早上|rest=休息|drink=喝|water=水|doctor=醫生|order=點餐；訂單|ready=準備好的|menu=菜單|minutes=分鐘|drinks=飲料
+|green=綠色的；環保的|lunch=午餐|box=盒子|boxes=盒子|paper=紙|plastic=塑膠|trash=垃圾|cup=杯子|cups=杯子|own=自己的|shop=商店|some=一些|campaign=活動|result=結果|month=月|half=一半|proud=自豪的|join=加入|started=開始了|produced=產生了|amount=數量|simple=簡單的|action=行動|big=大的|difference=差異；影響|difference=差異
+|repair=修理|café=咖啡館|cafe=咖啡館|volunteer=志工|volunteers=志工|broken=壞掉的|toaster=烤麵包機|lamp=燈|clothes=衣物|throw=丟|away=離開|fix=修理|visitor=訪客|visitors=訪客|charge=收費|donation=捐款|donations=捐款|welcome=歡迎|saturday=星期六|second=第二|hall=大廳；會館|community=社區|bring=帶來|item=物品|items=物品|heavy=重的|large=大的|television=電視|televisions=電視|accept=接受|learn=學習|watch=觀看|owner=擁有者|owners=擁有者|sit=坐|beside=在…旁邊|goal=目標|waste=浪費；廢棄物|notice=公告|mainly=主要地|true=正確的|according=根據|passage=文章|following=下列的|cannot=不能|brought=帶來（bring 過去式）|month=月
+|taiwan=臺灣|night=夜晚|market=市場|markets=市場|culture=文化|local=當地的|tourist=觀光客|tourists=觀光客|snack=小吃|snacks=小吃|vendor=攤販|vendors=攤販|sell=販賣|price=價格|prices=價格|low=低的|meal=餐點|enjoy=享受|game=遊戲|games=遊戲|crowd=人群|crowded=擁擠的|visit=拜訪；參觀|part=部分|life=生活|island=島嶼|offer=提供|only=只
+|bee=蜜蜂|bees=蜜蜂|insect=昆蟲|insects=昆蟲|flower=花|flowers=花|fruit=水果|fruits=水果|vegetable=蔬菜|vegetables=蔬菜|pollen=花粉|carry=攜帶|plant=植物|plants=植物|farmer=農夫|farmers=農夫|chemical=化學物質|chemicals=化學物質|climate=氣候|change=改變|disease=疾病|diseases=疾病|number=數量|fallen=下降（fall 過去分詞）|fall=落下；下降|human=人類|humans=人類|supply=供應|serious=嚴重的|danger=危險|scientist=科學家|scientists=科學家|urge=呼籲|harmful=有害的|garden=花園|gardens=花園|small=小的|step=步驟；行動|support=支持|world=世界|crop=農作物|crops=農作物|depend=依賴|decline=下降|reason=原因|reasons=原因
+|city=城市|cities=城市|roof=屋頂|roofs=屋頂|summer=夏天|concrete=混凝土|absorb=吸收|heat=熱|temperature=溫度|higher=較高的|countryside=鄉村|solution=解決方法|cover=覆蓋|layer=一層|soil=土壤|cool=使降溫；涼的|building=建築物|buildings=建築物|rain=雨|rainwater=雨水|flood=水災|flooding=淹水|home=家|birds=鳥|bird=鳥|expensive=昂貴的|install=安裝|strong=堅固的|weight=重量|benefit=好處|benefits=好處|long-term=長期的|government=政府|governments=政府|owners=屋主|offering=提供|money=金錢|install=安裝
+|sleep=睡眠|teenager=青少年|teenagers=青少年|brain=大腦|memory=記憶|researcher=研究者|researchers=研究者|group=組別|groups=組別|list=清單|word=單字|words=單字|test=測驗|stayed=保持（stay 過去式）|stay=停留|awake=醒著的|slept=睡（sleep 過去式）|remembered=記得|remember=記得|percent=百分比|finding=研究發現|suggest=顯示；建議|suggests=顯示|review=複習|bed=床|night=夜晚|exam=考試|idea=想法|study=研究；讀書|studied=讀了|morning=早上|evening=晚上|second=第二
+|coffee=咖啡|long=長的|history=歷史|legend=傳說|goat=山羊|goats=山羊|energetic=精力充沛的|berries=漿果|bean=豆子|beans=豆子|arab=阿拉伯的|trader=商人|traders=商人|spread=傳播|europe=歐洲|century=世紀|coffeehouse=咖啡館|coffeehouses=咖啡館|meet=會面|news=新聞；消息|politics=政治|today=今日|billion=十億|cup=杯|country=國家|countries=國家|million=百萬|income=收入|depend=依賴|grow=種植；成長|warmer=較暖的|threaten=威脅|harvest=收成|future=未來|once=曾經；一旦|where=…的地方|become=變成|became=變成|drink=飲料|popular=受歡迎的|noticed=注意到|according=根據`;
+const IRR={went:'go',gone:'go',bought:'buy',sent:'send',made:'make',took:'take',gave:'give',got:'get',came:'come',saw:'see',said:'say',began:'begin',found:'find',felt:'feel',kept:'keep',left:'leave',sold:'sell',spent:'spend',chose:'choose',forgot:'forget',brought:'bring',ate:'eat',drank:'drink',grew:'grow',knew:'know',thought:'think',became:'become',slept:'sleep',fallen:'fall'};
+// 自編仿真題。q=題目, o=選項(第一個為正解，畫面上會打亂), x=解析
+const EXAM={
+tc:{name:'統測專區',note:'依統測題型自編：字彙、對話、綜合測驗、閱讀、非選擇題。非歷屆試題。',parts:[
+{id:'tc-v',t:'字彙題',type:'mc',qs:[
+{q:`It is very ___ to have a convenience store next to my house.`,o:['convenient','dangerous','patient','reluctant'],x:'住家旁有便利商店是很「方便」的。It is + adj. + to V。'},
+{q:`Please keep the ___ in case you want to return the shoes.`,o:['receipt','recipe','reason','resource'],x:'退鞋要保留「收據」receipt。recipe 是食譜，拼法相近要分清楚。'},
+{q:`The baseball game was ___ because of the heavy rain.`,o:['postponed','invited','repaired','recommended'],x:'因大雨「延期」。be + p.p. 為被動語態。'},
+{q:`Exercising every day can ___ your health.`,o:['improve','prevent','complain','avoid'],x:'每天運動能「改善」健康。prevent、avoid 接 health 語意相反。'},
+{q:`The worker must wear a helmet to ___ his head.`,o:['protect','produce','pretend','provide'],x:'戴安全帽是為了「保護」頭部。'},
+{q:`Jenny has worked here for ten years. She has a lot of ___.`,o:['experience','experiment','expense','environment'],x:'工作十年代表很有「經驗」。experiment 是實驗。'}]},
+{id:'tc-d',t:'對話題',type:'mc',qs:[
+{q:`Clerk: May I help you?\nAmy: ___`,o:['Yes, I am looking for a jacket.','No, you may not help.','I helped him yesterday.','Help yourself to some food.'],x:'店員招呼語 May I help you? 常答 I am looking for…'},
+{q:`Tom: Would you mind if I opened the window?\nSue: ___ It is hot in here.`,o:['Not at all.','Yes, I would.','Never do that.','I am afraid so.'],x:'Would you mind…? 表示同意要答「不介意」Not at all。'},
+{q:`Patient: I have had a headache since this morning.\nDoctor: ___`,o:['You should get some rest.','Congratulations!','That sounds like fun.','Here is your change.'],x:'病人頭痛，醫生建議多休息。'},
+{q:`Ben: How often do you go to the library?\nLisa: ___`,o:['Twice a week.','For two hours.','Two blocks away.','At two o\'clock.'],x:'How often 問頻率。For two hours 回答 How long；Two blocks away 回答 How far。'},
+{q:`Waiter: Are you ready to order?\nKen: ___`,o:['Could I have a few more minutes?','No, I did not order you.','The order is on the table yesterday.','I am ready to go home.'],x:'還沒想好時，可說「可以再給我幾分鐘嗎？」'}]},
+{id:'tc-c',t:'綜合測驗',type:'mc',text:`Our school started a green lunch campaign last month. Before that, students __1__ many paper boxes and plastic cups every day. Now everyone is asked __2__ their own lunch box. Some shops near the school even give a discount to students __3__ bring their own cups. __4__ the first week was not easy, most students soon got used to it. As a result, the amount of trash has been cut __5__ half.`,qs:[
+{q:'第 1 格',o:['threw away','throw away','throwing away','have thrown away'],x:'Before that 指過去的事，用過去式 threw away。'},
+{q:'第 2 格',o:['to bring','bring','bringing','brought'],x:'be asked to V：被要求做某事。'},
+{q:'第 3 格',o:['who','which','whose','whom'],x:'先行詞 students 是人，且在子句中當主詞，用 who。'},
+{q:'第 4 格',o:['Although','Because','Unless','If'],x:'「雖然」第一週不容易，但很快就習慣。'},
+{q:'第 5 格',o:['by','for','at','with'],x:'cut by half：減少一半。by 表示增減的幅度。'}]},
+{id:'tc-r',t:'閱讀測驗',type:'mc',text:`NOTICE: Repair Café\n\nDo you have a broken toaster, lamp, or bag? Don't throw it away! Bring it to the Repair Café at the Community Hall on the second Saturday of every month, from 10 a.m. to 3 p.m. Our volunteers will help you fix it. The service is free, but donations are welcome. Please note that we cannot accept large items such as televisions. You are also encouraged to sit beside the volunteer and learn how the repair is done. Our goal is to reduce waste and share useful skills.`,qs:[
+{q:'What is the main purpose of the notice?',o:['To invite people to get broken things fixed','To sell new toasters and lamps','To look for people to buy old bags','To announce that the hall is closed'],x:'開頭問你是否有壞掉的東西，邀請帶來修理。'},
+{q:'Which item will the Repair Café NOT accept?',o:['A television','A lamp','A bag','A toaster'],x:'文中寫 cannot accept large items such as televisions。'},
+{q:'How much does the service cost?',o:['Nothing','Ten dollars for each item','It depends on the item','Only members pay'],x:'The service is free；捐款是自由的。'},
+{q:'What are visitors encouraged to do?',o:['Learn how the repair is done','Leave the item and go home','Bring food for the volunteers','Come every Saturday'],x:'encouraged to sit beside the volunteer and learn。注意活動只在每月第二個星期六。'}]},
+{id:'tc-f',t:'非選：填充',type:'fill',qs:[
+{q:'她最近一直很忙。\nShe has been very b___ r___.',a:['busy recently'],x:'請依序填入兩個完整單字。busy 忙碌的、recently 最近。'},
+{q:'我們應該減少塑膠污染。\nWe should r___ plastic p___.',a:['reduce pollution'],x:'reduce 減少、pollution 污染。'},
+{q:'請在截止日前確認你的訂單。\nPlease c___ your order before the d___.',a:['confirm deadline'],x:'confirm 確認、deadline 截止期限。'}]},
+{id:'tc-s',t:'非選：句子重組',type:'order',qs:[
+{zh:'學習英文對我們很重要。',a:'It is important for us to learn English .',x:'It is + adj. + for 人 + to V。'},
+{zh:'他太累了，以致於無法完成作業。',a:'He was so tired that he could not finish his homework .',x:'so + adj. + that + 子句：如此…以致於。'},
+{zh:'你知道圖書館在哪裡嗎？',a:'Do you know where the library is ?',x:'間接問句用「疑問詞 + 主詞 + 動詞」的直述語序。'}]},
+{id:'tc-t',t:'非選：中譯英',type:'trans',qs:[
+{q:'運動有助於我們保持健康。',a:'Exercise helps us stay healthy.',x:'help + 受詞 + (to) V；stay / keep healthy。'},
+{q:'如果明天下雨，我們將取消這趟旅行。',a:'If it rains tomorrow, we will cancel the trip.',x:'條件句：if 子句用現在式代替未來，主要子句用 will。'}]}]},
+
+gs:{name:'學測專區',note:'依學測題型自編：詞彙、綜合、文意選填、篇章結構（5 選 4）、閱讀、混合題、中譯英。題量為精簡版，非歷屆試題。',parts:[
+{id:'gs-v',t:'詞彙題',type:'mc',qs:[
+{q:`The scientist could not prove his theory because he lacked solid ___.`,o:['evidence','incentive','agenda','tradition'],x:'要證明理論需要扎實的「證據」。'},
+{q:`After months of practice, Mia finally ___ her fear of speaking in public.`,o:['overcame','emphasized','preserved','anticipated'],x:'overcome one\'s fear：克服恐懼。'},
+{q:`The island's ___ rainfall makes it an ideal place for growing rice.`,o:['abundant','reluctant','vulnerable','accurate'],x:'適合種稻是因為雨量「豐沛」。'},
+{q:`The twins look so alike that even their father can hardly ___ one from the other.`,o:['distinguish','contribute','eliminate','acquire'],x:'distinguish A from B：分辨 A 與 B。'},
+{q:`Though he was ___ to join the team at first, he later became its most active member.`,o:['reluctant','essential','flexible','efficient'],x:'後來變得最積極，表示一開始「不情願」。Though 表示對比。'},
+{q:`Reading news from different countries helps us see an issue from a wider ___.`,o:['perspective','consequence','phenomenon','controversy'],x:'from a ... perspective：從某個觀點看。'}]},
+{id:'gs-c',t:'綜合測驗',type:'mc',text:`Night markets are an important part of life in Taiwan. __1__ the sun goes down, vendors set up their stands and crowds start to gather. Visitors can enjoy a wide variety of snacks, many of __2__ are sold at low prices. __3__ food, night markets also offer games and cheap goods. For many tourists, a trip to Taiwan is not complete __4__ a visit to one. Some markets, __5__ by the growing number of visitors, have started to provide menus in several languages.`,qs:[
+{q:'第 1 格',o:['As soon as','Even though','So that','In case'],x:'As soon as：一…就…。'},
+{q:'第 2 格',o:['which','them','that','what'],x:'介系詞 of 後的非限定關代用 which；用 them 會缺少連接詞。'},
+{q:'第 3 格',o:['Besides','Unlike','Despite','Without'],x:'後面有 also，表示「除了」食物之外。'},
+{q:'第 4 格',o:['without','except','unless','besides'],x:'not complete without：少了…就不完整。'},
+{q:'第 5 格',o:['encouraged','encouraging','encourage','to encourage'],x:'分詞構句：市場是「被鼓舞」的，用過去分詞。'}]},
+{id:'gs-w',t:'文意選填',type:'bank',text:`Bees do far more than make honey. As they fly from flower to flower, they carry pollen, which allows many plants to __1__ fruit. About one third of the food we eat __2__ on this process. In recent years, however, the number of bees has fallen __3__. Scientists believe that several factors, such as disease, climate change, and harmful chemicals, have __4__ to the decline. If nothing is done, our food supply may be in serious danger. To __5__ bees, many farmers have reduced their use of chemicals. Ordinary people can also help by planting flowers in their gardens. Such a small step can make a __6__ difference.`,bank:['produce','depends','sharply','contributed','protect','significant','compare','politely'],a:['produce','depends','sharply','contributed','protect','significant'],x:['produce fruit：結果實。allow + 受詞 + to V。','depend on：依靠。主詞 one third of the food 為單數。','fall sharply：急遽下降，副詞修飾動詞。','contribute to：促成、是…的原因之一。','To protect bees：為了保護蜜蜂，表目的。','make a significant difference：產生重大影響。']},
+{id:'gs-s',t:'篇章結構',type:'bank',text:`In summer, cities are often much hotter than the countryside. __1__ One solution is the green roof, a roof covered with a layer of soil and plants. __2__ As a result, people inside use less air conditioning. Green roofs have other benefits, too. __3__ This lowers the risk of flooding during heavy storms. However, green roofs are not cheap to install, and the building must be strong enough to hold the extra weight. __4__`,bank:['This is mainly because concrete and roads absorb heat during the day.','The plants keep the sun from heating the building directly.','For example, the soil can hold a large amount of rainwater.','For these reasons, some governments are offering money to owners who install them.','As a result, many people have stopped growing vegetables.'],a:['This is mainly because concrete and roads absorb heat during the day.','The plants keep the sun from heating the building directly.','For example, the soil can hold a large amount of rainwater.','For these reasons, some governments are offering money to owners who install them.'],x:['前句說城市較熱，此句用 This is mainly because 解釋原因。','下一句 As a result 少開冷氣，所以這裡要講植物如何降溫。','前句說還有其他好處，後句說降低淹水風險，中間是「土壤能蓄水」。','前面提到安裝昂貴，因此政府提供補助作結。']},
+{id:'gs-r',t:'閱讀測驗',type:'mc',text:`Many students stay up late before a test, but this may not be a good idea. In one study, researchers asked two groups of teenagers to learn a list of words in the evening. One group slept for eight hours that night, while the other group stayed awake. When both groups were tested two days later, after a full night of rest, those who had slept on the first night remembered about 20 percent more words. The researchers suggest that the brain organizes new memories during sleep. Therefore, a short review followed by a good night's sleep may work better than studying until morning.`,qs:[
+{q:'What is the main idea of the passage?',o:['Sleep helps people remember what they have learned.','Teenagers need more time to study.','Tests should be given in the evening.','Word lists are the best way to learn English.'],x:'全文透過實驗說明睡眠有助記憶。'},
+{q:'When were the two groups tested?',o:['Two days later','Right after learning','The next morning','One week later'],x:'When both groups were tested two days later。'},
+{q:'Why did the researchers let both groups rest before the test?',o:['So that being tired on the test day would not be the reason for the difference','So that they could learn more words','So that they would forget the list','So that the test could be shorter'],x:'推論題：測驗前兩組都休息過，可排除「考試當天太累」這個因素。'},
+{q:'What advice would the writer most likely give?',o:['Review briefly and then go to bed.','Study all night before a test.','Sleep only on weekends.','Never review before sleeping.'],x:'末句：短時間複習加好好睡覺，可能比熬夜更有效。'}]},
+{id:'gs-m',t:'混合題',type:'mix',text:`Coffee has a long history. According to a legend, a goat keeper in Ethiopia noticed that his goats became very energetic after eating certain berries. Later, Arab traders spread coffee to many places, and by the seventeenth century, coffeehouses had become popular in Europe. There people met to share news and discuss politics. Today, millions of farmers depend on coffee for their income. However, warmer temperatures are now threatening the harvest in many coffee-growing countries.`,qs:[
+{type:'fill',q:'填空：According to the legend, the goats became very ___ after eating the berries.（從文中找一個字）',a:['energetic'],x:'became very energetic。'},
+{type:'multi',q:'多選：根據本文，下列哪些正確？',o:['People discussed politics in European coffeehouses.','Arab traders helped spread coffee.','Warmer temperatures threaten coffee harvests.','The legend says a farmer in Europe discovered coffee.','Coffee was unknown in Europe until today.'],n:3,x:'傳說中發現者是衣索比亞的牧羊人；十七世紀咖啡館在歐洲已很流行。'},
+{type:'short',q:'簡答：What is now threatening the coffee harvest?',a:['warmer temperatures','higher temperatures','warmer temperature'],x:'參考答案：Warmer temperatures.'}]},
+{id:'gs-t',t:'中譯英',type:'trans',qs:[
+{q:'隨著科技的進步，越來越多人在家工作。',a:'With the advance of technology, more and more people work from home.',x:'With + 名詞：隨著…；more and more + 複數名詞。'},
+{q:'保護環境是每個人的責任。',a:'Protecting the environment is everyone\'s responsibility.',x:'動名詞當主詞，動詞用單數。'}]}]}
+};
+
+</script>
+<script>
+const $=s=>document.querySelector(s), app=$('#wrap'), pop=$('#pop');
+const LV={A2:'第1–2級（約A2）',B1:'第3–4級（約B1）',B2:'第5–6級（約B2）',TOEIC:'多益',PH:'片語',EX:'進階補充',TP:'主題補充'};
+const WORDS=WORDLIST.split('\n').map(l=>{const [w,p,zh,t,ex,exzh]=l.split('|');return{w,p,zh,tags:t.split(','),ex,exzh}});
+const MAP=new Map(WORDS.map(x=>[x.w.toLowerCase(),x]));
+const DICT=new Map(GLOSS.split('|').map(s=>s.trim().split('=')).filter(a=>a.length==2));
+const KEY='vocab-daily-v1';
+let S={lv:['B1'],n:10,src:'all',wrong:[],fav:[],known:[],exam:{},best:{},range:{t:'all'},pos:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const add=(k,w)=>{if(!S[k].includes(w))S[k].push(w);save()};
+const del=(k,w)=>{S[k]=S[k].filter(x=>x!==w);save()};
+let timer=null;
+function screen(html){app.dataset.v='';app.style.animation='none';void app.offsetWidth;app.style.animation='';clearInterval(timer);timer=null;pop.hidden=true;app.innerHTML=html;scrollTo(0,0)}
+function el(sel,fn){app.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b))}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---- 導覽 ---- */
+const TABS=[['home','練習','📚'],['dict','查單字','🔍'],['tc','統測','🎯'],['gs','學測','🎓'],['me','我的','⭐']];
+let tab='home';
+$('nav').innerHTML=TABS.map(([k,t,i])=>`<button data-t="${k}"><span aria-hidden="true">${i}</span>${t}</button>`).join('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+function go(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));({home,dict,tc:()=>exam('tc'),gs:()=>exam('gs'),me})[t]()}
+
+/* ---- 練習：程度（可複選）→ 範圍 → 單字組 ---- */
+const LEVELS=[['A2','基礎 A2','大考詞彙第 1–2 級','A2',145],['B1','中級 B1','大考詞彙第 3–4 級','B1',200],['B2','中高級 B2','大考詞彙第 5–6 級','B2',320],['TOEIC','多益','職場常用字','多',35],['PH','片語','常用片語','片',175],['EX','進階補充','挑戰更多字','＋',0]];
+const PRESETS=[['統測精華',['A2','B1']],['學測精華',['B1','B2']]];
+const UNIT=100;
+const lvName=()=>{const s=[...S.lv].sort().join();const p=PRESETS.find(p=>[...p[1]].sort().join()===s);return p?p[0]:LEVELS.filter(l=>S.lv.includes(l[0])).map(l=>l[1]).join('＋')};
+const inLevel=x=>x.tags.some(t=>S.lv.includes(t));
+const chosen=()=>WORDS.filter(inLevel);
+const T=x=>(x.p?x.p+' ':'')+x.zh;
+const byWord=a=>a.map(w=>MAP.get(w.toLowerCase())).filter(Boolean);
+/* 資料夾：收藏(預設)＋自訂 */
+const folders=()=>(S.folders=S.folders||[]);
+const folderOf=id=>id==='wrong'?{name:'錯題本',words:S.wrong}:id==='fav'?{name:'收藏',words:S.fav}:folders().find(f=>f.id===id);
+const saved=w=>S.fav.includes(w)||folders().some(f=>f.words.includes(w));
+function newFolder(name){name=name.trim().slice(0,20);if(!name)return null;const f={id:'f'+Date.now().toString(36),name,words:[]};folders().push(f);save();return f}
+function chooser(w,done){
+ clearInterval(timer);
+ const list=[{id:'fav',name:'收藏（預設）',words:S.fav},...folders()];
+ pop.innerHTML=`<b>把「${esc(w)}」收到哪裡？</b><div class="opts" style="margin-top:8px;max-height:38vh;overflow:auto">${list.map(f=>`<button data-f="${f.id}" aria-pressed="${f.words.includes(w)}">${f.words.includes(w)?'☑':'☐'} ${esc(f.name)}</button>`).join('')}</div><div class="row"><input type="text" maxlength="20" placeholder="新資料夾名稱" aria-label="新資料夾名稱"><button data-add style="flex:0 0 72px">新增</button></div><button class="pri" data-close style="width:100%;margin-top:8px">完成</button>`;
+ pop.hidden=false;
+ pop.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const a=folderOf(b.dataset.f).words,i=a.indexOf(w);i<0?a.push(w):a.splice(i,1);save();done&&done();chooser(w,done)});
+ const add=()=>{const f=newFolder(pop.querySelector('input').value);if(f){f.words.push(w);save();done&&done();chooser(w,done)}};
+ pop.querySelector('[data-add]').onclick=add;pop.querySelector('input').onkeydown=e=>{if(e.key==='Enter')add()};
+ pop.querySelector('[data-close]').onclick=()=>pop.hidden=true;
+}
+const topics=()=>TOPICS.trim().split('\n').map(l=>{const [ico,name,ws]=l.split('|');const all=byWord(ws.split(' '));return{ico,name,all,list:all.filter(inLevel)}});
+const likes=()=>LIKES.replace(/\n/g,'').split('|').filter(Boolean).map(g=>byWord(g.trim().split(' '))).filter(g=>g.length>1&&g.some(inLevel));
+function pool(){
+ const r=S.range||{t:'all'};
+ if(r.t==='wrong'||r.t==='fav'||r.t==='folder'){const set=new Set(folderOf(r.t==='folder'?r.k:r.t)?.words);return WORDS.filter(x=>set.has(x.w))}
+ if(r.t==='unit')return chosen().slice(r.k*UNIT,(r.k+1)*UNIT);
+ if(r.t==='topic'){const t=topics().find(t=>t.name===r.k);return t?t.list:[]}
+ if(r.t==='like'){const g=likes();return r.k==='all'?[...new Set(g.flat())]:byWord(r.k.split(' '))}
+ if(r.t==='pre')return chosen().filter(x=>x.w.toLowerCase().startsWith(r.k)&&x.w.length>r.k.length+2);
+ return chosen();
+}
+function rangeName(){const r=S.range||{t:'all'};return{folder:folderOf(r.k)?.name,all:'全部單字',wrong:'錯題本',fav:'收藏',unit:`第 ${r.k+1} 單元`,topic:r.k,like:r.k==='all'?'全部易混淆字':String(r.k).split(' ').join(' / '),pre:`${r.k}- 開頭`}[r.t]}
+const head=(t,r='')=>`<div class="top"><button data-back aria-label="返回">‹ 返回</button><b>${t}</b><span class="mute">${r}</span></div>`;
+let from;
+const back=(fn=from||games)=>el('[data-back]',fn);
+const row=(attr,badge,hue,title,sub)=>`<button class="row-btn" ${attr}><span class="badge" style="--h:${hue}">${badge}</span><span><b>${title}</b><small>${sub}</small></span><i aria-hidden="true">›</i></button>`;
+const pct=(list,ks)=>list.length?Math.round(list.filter(x=>ks.has(x.w)).length/list.length*100):0;
+const tile=(attr,title,sub,p,ico='')=>`<button class="tile" ${attr}>${ico?`<span class="ico" aria-hidden="true">${ico}</span>`:''}<b>${title}</b><small>${sub}</small><div class="bar"><u style="width:${p}%"></u></div></button>`;
+function pick(t,k){S.range={t,k};save();study()}
+/* 第 1 步：可複選 */
+function home(){
+ const n=chosen().length,same=app.dataset.v==='h',y=scrollY;
+ screen(`<h1><mark>單字日常</mark></h1><p class="mute">第 1 步：選程度（可以複選）</p>
+ <div class="row">${PRESETS.map((p,i)=>`<button data-pre="${i}" aria-pressed="${lvName()===p[0]}" class="${lvName()===p[0]?'sel':''}">${p[0]}</button>`).join('')}</div>
+ <button data-clear style="width:100%;margin-top:8px" ${S.lv.length?'':'disabled'}>取消所有選擇</button>
+ <div class="stack">${LEVELS.map(l=>`<button class="row-btn" data-lv="${l[0]}" aria-pressed="${S.lv.includes(l[0])}"><span class="badge" style="--h:${l[4]}">${l[3]}</span><span><b>${l[1]}</b><small>${l[2]} · ${WORDS.filter(x=>x.tags.includes(l[0])).length} 字</small></span><i aria-hidden="true">${S.lv.includes(l[0])?'✓':''}</i></button>`).join('')}</div>
+ <div class="sticky"><button class="pri" data-next ${n?'':'disabled'}>${n?`下一步（${n} 字）`:'先選一個程度'}</button></div>`);
+ app.dataset.v='h';if(same){app.style.animation='none';scrollTo(0,y)}
+ const set=v=>{S.lv=v;save();app.dataset.v='h';home()};
+ el('[data-pre]',b=>set([...PRESETS[b.dataset.pre][1]]));
+ el('[data-lv]',b=>{const k=b.dataset.lv;set(S.lv.includes(k)?S.lv.filter(x=>x!==k):[...S.lv,k])});
+ el('[data-next]',()=>{shown=20;ranges()});
+ el('[data-clear]',()=>set([]));
+}
+/* 第 2 步 */
+let rtab='unit',shown=20;
+function ranges(){
+ const ks=new Set(S.known),all=chosen();let body='';
+ if(rtab==='unit'){
+  const n=Math.ceil(all.length/UNIT);
+  body=`<p class="mute">每單元 100 字，常用的排前面。</p><div class="tiles" style="margin-top:10px">${tile('data-all','全部一起',`${all.length} 字`,pct(all,ks))}${Array.from({length:Math.min(n,shown)},(_,i)=>{const u=all.slice(i*UNIT,(i+1)*UNIT);return tile(`data-u="${i}"`,`第 ${i+1} 單元`,`${esc(u[0].w)} … ${esc(u[u.length-1].w)}`,pct(u,ks))}).join('')}</div>${n>shown?`<button data-more style="width:100%;margin-top:12px">顯示更多單元（還有 ${n-shown} 個）</button>`:''}`;
+ }else if(rtab==='topic'){
+  const t=topics().filter(t=>t.list.length>=4);
+  body=t.length?`<div class="tiles">${t.map(t=>tile(`data-tp="${t.name}"`,t.name,`${t.list.length} 字`,pct(t.list,ks),t.ico)).join('')}</div>`:'<div class="card">這個程度沒有主題分類，請換一個程度。</div>';
+ }else{
+  const g=likes(),pre=PREFIX.map(p=>[p,all.filter(x=>x.w.toLowerCase().startsWith(p)&&x.w.length>p.length+2)]).filter(a=>a[1].length>=6);
+  body=(pre.length?`<h2>同樣開頭的字</h2><div class="tiles">${pre.map(([p,l])=>tile(`data-pre="${p}"`,`${p}-`,`${l.slice(0,2).map(x=>x.w).join('、')}… ${l.length} 字`,pct(l,ks))).join('')}</div>`:'')+(g.length?`<h2>容易搞混的組合（${g.length} 組）</h2><div class="stack" style="margin-top:0"><button class="pri" data-lk="all">全部混在一起練</button>${g.map(a=>`<button class="row-btn" data-lk="${a.map(x=>x.w).join(' ')}"><span></span><span><b>${a.map(x=>x.w).join(' · ')}</b><small>${esc(a.map(x=>T(x).split('；')[0]).join(' · '))}</small></span><i>›</i></button>`).join('')}</div>`:(pre.length?'':'<div class="card">這個程度沒有這類分組。</div>'));
+ }
+ const y=scrollY,same=app.dataset.v==='r';
+ screen(`${head(lvName())}<p class="mute">第 2 步：選範圍</p><div class="seg">${[['unit','單元'],['topic','主題'],['like','長得像的字']].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${rtab===k}">${t}</button>`).join('')}</div>${body}`);
+ app.dataset.v='r';if(same)scrollTo(0,y);
+ back(()=>{app.dataset.v='';home()});
+ el('[data-tab]',b=>{rtab=b.dataset.tab;app.dataset.v='';ranges()});
+ el('[data-more]',()=>{shown+=20;ranges()});
+ const go2=(t,k)=>{app.dataset.v='';pick(t,k)};
+ el('[data-all]',()=>go2('all'));el('[data-u]',b=>go2('unit',+b.dataset.u));el('[data-tp]',b=>go2('topic',b.dataset.tp));el('[data-pre]',b=>go2('pre',b.dataset.pre));el('[data-lk]',b=>go2('like',b.dataset.lk));
+}
+/* 第 3 步：單字組（卡片預覽、學習方式、清單） */
+function study(n=30){
+ from=null;
+ const p=pool(),ks=new Set(S.known),mine=['wrong','fav','folder'].includes(S.range.t),y=scrollY;
+ if(typeof n!=='number')n=30;
+ screen(`${head(esc(rangeName()))}${p.length?`<div class="deck">${p.slice(0,10).map((x,i)=>`<button data-peek="${i}" data-s="0">${esc(x.w)}</button>`).join('')}</div>
+ <p class="mute">左右滑預覽，點卡片翻面。共 ${p.length} 個字，答對過 ${p.filter(x=>ks.has(x.w)).length} 個。</p><div class="bar"><u style="width:${pct(p,ks)}%"></u></div>
+ <div class="modes"><button data-flash>🃏 單字卡</button><button data-learn>🧠 學習</button><button data-test>📋 測驗</button><button data-match>🧩 配對${ranks()[0]?`<small class="mute" style="display:block">最快 ${ranks()[0].s.toFixed(1)} 秒</small>`:''}</button></div>
+ <button class="folder" data-games><b>遊戲資料夾</b><span class="peek" aria-hidden="true">${GAMES.map(g=>g[3]).join('')}</span></button>
+ <h2>這一組的單字</h2>${p.slice(0,n).map((x,i)=>`<div class="card term"><div><b>${esc(x.w)}</b><div>${esc(T(x))}</div></div><button data-say="${i}" aria-label="發音">🔊</button><button data-star="${i}" aria-label="收藏">${saved(x.w)?'★':'☆'}</button></div>`).join('')}${p.length>n?`<button data-more style="width:100%">顯示更多（還有 ${p.length-n} 個）</button>`:''}`:'<div class="card">這個範圍還沒有字。</div>'}`);
+ back(mine?()=>folderView(S.range.t==='folder'?S.range.k:S.range.t):ranges);
+ el('[data-peek]',b=>{const x=p[b.dataset.peek];const f=b.dataset.s==='0';b.dataset.s=f?'1':'0';b.textContent=f?T(x):x.w});
+ el('[data-flash]',()=>flash(pool()));el('[data-learn]',()=>learn());el('[data-test]',()=>test());el('[data-match]',()=>{from=study;start('match')});el('[data-games]',games);
+ el('[data-say]',b=>say(p[b.dataset.say].w));
+ el('[data-star]',b=>{const w=p[b.dataset.star].w;chooser(w,()=>b.textContent=saved(w)?'★':'☆')});
+ el('[data-more]',()=>{study(n+50);scrollTo(0,y)});
+}
+const COUNT={en:15,zh:15,listen:10,cloze:10,spell:8,test:20};
+const GAMES=[['en','看英選中','15 題','🅰️',230],['zh','看中選英','15 題','🀄',350],['match','配對樂','6 組 · 排行榜','🧩',145],['spell','拼字王','8 題','✏️',35],['listen','聽音辨字','10 題','🎧',275],['cloze','例句填空','最多 10 題','📝',175],['rush','60 秒挑戰','越快越多分','⚡',50]];
+function games(){
+ from=games;
+ screen(`${head('遊戲資料夾')}<p class="mute">${esc(rangeName())} · ${pool().length} 字</p><div class="tiles">${GAMES.map(g=>`<button class="tile" data-m="${g[0]}" style="background:linear-gradient(hsl(${g[4]} 70% 55% / .14),hsl(${g[4]} 70% 55% / .14)),var(--card)"><span class="ico" aria-hidden="true">${g[3]}</span><b>${g[1]}</b><small>${g[2]}</small></button>`).join('')}</div>`);
+ back(study);el('[data-m]',b=>start(b.dataset.m));
+}
+const empty=(t,msg)=>{screen(`${head(t)}<div class="card">${msg}</div>`);back()};
+function start(m){
+ const ks=new Set(S.known);
+ let q=shuf(pool()).sort((a,b)=>ks.has(a.w)-ks.has(b.w));
+ if(m==='match'){const seen=new Set();return match(shuf(q.filter(x=>!seen.has(x.zh)&&seen.add(x.zh)).slice(0,6)))}
+ if(m==='rush')return rush();
+ if(m==='cloze'){q=q.filter(x=>x.ex);return q.length?quiz(m,shuf(q.slice(0,COUNT[m])),0,0):empty('例句填空','這個範圍的字還沒有例句。')}
+ if(m==='spell'){q=q.filter(x=>/^[a-z]+$/i.test(x.w));return q.length?spell(shuf(q.slice(0,COUNT[m])),0,0):empty('拼字王','片語不適用拼字，請換一個範圍。')}
+ quiz(m,shuf(q.slice(0,COUNT[m])),0,0);
+}
+function result(score,total,again){
+ screen(`${head('本回結果')}<div class="card" style="text-align:center"><div style="font-size:3rem" aria-hidden="true">${score===total?'🏆':'💪'}</div><div class="big">${score} / ${total}</div><p>${score===total?'全部答對！':'答錯的字已放進錯題本。'}</p></div><div class="row"><button data-again class="pri">再玩一次</button><button data-back>回遊戲資料夾</button></div>`);
+ back();el('[data-again]',again);
+}
+/* 干擾選項：長得像的範圍優先用同組字，其次同詞性 */
+function choices(x){
+ const zh=new Set([x.zh]),out=[x];
+ let near=[];
+ if(S.range&&(S.range.t==='like'||S.range.t==='topic')){const g=S.range.t==='like'?likes().find(g=>g.includes(x)):null;near=[...shuf(g||[]),...shuf(pool())]}
+ const same=WORDS.filter(y=>y.p===x.p&&y.tags[0]===x.tags[0]);
+ for(const y of [...near,...shuf(same),...shuf(WORDS.slice(0,500))]){if(out.length===4)break;if(y!==x&&!zh.has(y.zh)){zh.add(y.zh);out.push(y)}}
+ return shuf(out);
+}
+/* 單字卡：左滑還不熟、右滑我會了 */
+function flash(q,mixed,review){
+ const key=[...S.lv].sort().join('+')+':'+S.range.t+':'+(S.range.k??'');
+ S.pos=S.pos||{};const keep=!mixed&&!review;
+ let i=keep?Math.min(S.pos[key]||0,q.length-1):0,open=false,auto=false;const yes=new Set(),no=new Set();
+ const end=()=>{if(keep){S.pos[key]=0;save()}const miss=q.filter(x=>no.has(x.w));
+  screen(`${head('這一輪完成')}<div class="card" style="text-align:center"><div style="font-size:3rem" aria-hidden="true">🎉</div><p>會了 ${yes.size} 個，還不熟 ${no.size} 個</p></div><div class="stack">${miss.length?`<button class="pri" data-re>再練還不熟的 ${miss.length} 張</button>`:''}<button data-back>回單字組</button></div>`);
+  back(study);el('[data-re]',()=>flash(miss,false,true))};
+ const draw=()=>{
+  if(keep){S.pos[key]=i;save()}
+  const x=q[i];
+  screen(`${head(`${i+1} / ${q.length}`)}<div class="bar" style="margin:0 0 12px"><u style="width:${(i+1)/q.length*100}%"></u></div><div class="count"><span style="background:var(--nob);color:var(--no)">${no.size}</span><span style="background:var(--okb);color:var(--ok)">${yes.size}</span></div>
+  <button class="flash card swipe" data-flip>${open?`<div class="big">${esc(T(x))}</div><div>${esc(x.ex||'')}</div><div class="mute">${esc(x.exzh||'')}</div>`:`<div class="big">${esc(x.w)}</div><div class="mute">點一下翻面 · 左滑還不熟 · 右滑我會了</div>`}</button>
+  <div class="row"><button data-no style="color:var(--no)">✕ 還不熟</button><button data-yes style="color:var(--ok)">✓ 我會了</button></div>
+  <div class="row"><button data-undo ${i?'':'disabled'} aria-label="上一張">↶</button><button data-say>🔊</button><button data-fav aria-label="收藏">${saved(x.w)?'★':'☆'}</button><button data-mix>${mixed?'照順序':'打亂'}</button><button data-auto>${auto?'⏸':'▶'}</button></div>`);
+  app.style.animation='none';
+  back(study);
+  const c=app.querySelector('[data-flip]');
+  const judge=ok=>{(ok?yes:no).add(x.w);(ok?no:yes).delete(x.w);mark(x,ok);i++;open=false;i<q.length?draw():end()};
+  let x0=null,moved=false;
+  c.onpointerdown=e=>{x0=e.clientX;moved=false;c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(x0===null)return;const d=e.clientX-x0;if(Math.abs(d)>8)moved=true;if(moved){c.style.transform=`translateX(${d}px) rotate(${d/20}deg)`;c.style.background=d>40?'var(--okb)':d<-40?'var(--nob)':''}};
+  c.onpointerup=e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>90)return judge(d>0);c.style.transform=c.style.background=''};
+  c.onpointercancel=()=>{x0=null;c.style.transform=c.style.background=''};
+  c.onclick=()=>{if(moved){moved=false;return}open=!open;draw()};
+  el('[data-say]',()=>say(x.w));el('[data-fav]',b=>{auto=false;chooser(x.w,()=>b.textContent=saved(x.w)?'★':'☆')});
+  el('[data-no]',()=>judge(false));el('[data-yes]',()=>judge(true));
+  el('[data-undo]',()=>{i--;open=false;yes.delete(q[i].w);no.delete(q[i].w);draw()});
+  el('[data-mix]',()=>mixed?flash(pool()):flash(shuf(q),true));
+  el('[data-auto]',()=>{auto=!auto;draw()});
+  if(auto){say(x.w);timer=setInterval(()=>{if(!c.isConnected)return;if(!open){open=true;draw()}else if(i<q.length-1){i++;open=false;draw()}else{auto=false;draw()}},2200)}
+ };
+ draw();
+}
+const norm=s=>s.toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ').trim();
+/* 學習：每輪 7 個字，先選擇再拼寫，答錯會再出現 */
+function learn(){
+ const ks=new Set(S.known);
+ const set=shuf(pool()).sort((a,b)=>ks.has(a.w)-ks.has(b.w)).slice(0,7),step=new Map(set.map(x=>[x,0]));let queue=[...set];
+ const next=()=>{
+  const done=[...step.values()].reduce((a,b)=>a+b,0);
+  if(!queue.length){screen(`${head('學習')}<div class="card" style="text-align:center"><div style="font-size:3rem" aria-hidden="true">🌟</div><p>這 ${set.length} 個字學會了</p>${set.map(x=>`<div><b>${esc(x.w)}</b> ${esc(T(x))}</div>`).join('')}</div><div class="stack"><button class="pri" data-again>下一批</button><button data-back>回單字組</button></div>`);back(study);return el('[data-again]',learn)}
+  const x=queue.shift(),st=step.get(x);
+  const ch=st===0?choices(x):null;
+  screen(`${head('學習')}<div class="bar" style="margin:0 0 14px"><u style="width:${done/(set.length*2)*100}%"></u></div><div class="card"><div class="mute">${st===0?'選出中文意思':'打出英文'}</div><div class="big">${esc(st===0?x.w:T(x))}</div>${st?`<p class="mute" style="text-align:center">${x.p} · ${x.w[0]} 開頭</p>`:''}</div>
+  ${st===0?`<div class="opts">${ch.map((c,j)=>`<button data-o="${j}">${esc(T(c))}</button>`).join('')}</div>`:`<input type="text" id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="英文答案"><div class="row"><button data-skip>不知道</button><button class="pri" data-ok>送出</button></div>`}<div id="fb"></div>`);
+  app.style.animation='none';back(study);
+  const res=ok=>{mark(x,ok);if(ok){step.set(x,st+1);if(st===0)queue.push(x)}else queue.splice(Math.min(2,queue.length),0,x);
+   app.querySelectorAll('.opts button,#in,[data-ok],[data-skip]').forEach(e=>e.disabled=true);
+   $('#fb').innerHTML=`<div class="fb"><b style="color:var(--${ok?'ok':'no'})">${ok?'答對了':'再記一下'}</b>\n<b>${esc(x.w)}</b> ${esc(T(x))}\n${esc(x.ex||'')}</div><div class="row"><button class="pri" data-go>繼續</button></div>`;el('[data-go]',next)};
+  if(st===0)el('[data-o]',b=>{const ok=ch[b.dataset.o]===x;b.classList.add(ok?'ok':'no');app.querySelectorAll('[data-o]').forEach(o=>{if(ch[o.dataset.o]===x)o.classList.add('ok')});res(ok)});
+  else{const inp=$('#in');const sub=()=>{if(inp.value.trim()&&!inp.disabled)res(norm(inp.value)===norm(x.w))};el('[data-ok]',sub);el('[data-skip]',()=>res(false));inp.onkeydown=e=>{if(e.key==='Enter')sub()}}
+ };
+ next();
+}
+/* 測驗：是非、選擇、填寫混合，最後一起改 */
+function test(){
+ const qs=shuf(pool()).slice(0,COUNT.test).map((x,i)=>{const t=['mc','tf','wr'][i%3];if(t==='mc')return{x,t,o:choices(x)};if(t==='tf'){const other=choices(x).find(c=>c!==x);const real=Math.random()<.5||!other;return{x,t,show:real?T(x):T(other),real}}return{x,t}});
+ screen(`${head('測驗',`${qs.length} 題`)}${qs.map((q,i)=>`<div class="card q" data-q="${i}"><div class="mute">${i+1}. ${q.t==='mc'?'選出意思':q.t==='tf'?'對還是錯':'寫出英文'}</div>${q.t==='wr'?`<p><b>${esc(T(q.x))}</b></p><input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="第 ${i+1} 題答案">`:`<p style="font-size:1.3rem"><b>${esc(q.x.w)}</b>${q.t==='tf'?` ＝ ${esc(q.show)}`:''}</p><div class="opts">${q.t==='mc'?q.o.map((c,j)=>`<button data-v="${j}">${esc(T(c))}</button>`).join(''):'<button data-v="1">對</button><button data-v="0">錯</button>'}</div>`}<div class="a"></div></div>`).join('')}<div id="score"></div><button class="pri" data-submit style="width:100%">交卷</button>`);
+ back(study);
+ const picked=new Map();
+ app.querySelectorAll('[data-q] [data-v]').forEach(b=>b.onclick=()=>{const card=b.closest('[data-q]');card.querySelectorAll('[data-v]').forEach(o=>o.classList.remove('sel'));b.classList.add('sel');picked.set(+card.dataset.q,+b.dataset.v)});
+ el('[data-submit]',btn=>{let score=0;qs.forEach((q,i)=>{const card=app.querySelector(`[data-q="${i}"]`),v=picked.get(i);let ok;
+   if(q.t==='wr'){const inp=card.querySelector('input');ok=norm(inp.value)===norm(q.x.w);inp.disabled=true}
+   else{const right=q.t==='mc'?q.o.indexOf(q.x):(q.real?1:0);ok=v===right;card.querySelectorAll('[data-v]').forEach(o=>{o.disabled=true;o.classList.remove('sel');if(+o.dataset.v===right)o.classList.add('ok');else if(+o.dataset.v===v)o.classList.add('no')})}
+   score+=ok;mark(q.x,ok);card.querySelector('.a').innerHTML=`<div class="fb"><b style="color:var(--${ok?'ok':'no'})">${ok?'正確':'錯誤'}</b> ${esc(q.x.w)}：${esc(T(q.x))}</div>`});
+  btn.remove();$('#score').innerHTML=`<div class="card" style="text-align:center"><div class="big">${Math.round(score/qs.length*100)} 分</div><p>答對 ${score} / ${qs.length}</p></div><button class="pri" data-new style="width:100%;margin-bottom:10px">再考一次</button>`;el('[data-new]',test);$('#score').scrollIntoView()});
+}
+function mark(x,ok){if(ok){add('known',x.w);del('wrong',x.w)}else{add('wrong',x.w);del('known',x.w)}}
+function quiz(m,q,i,score){
+ if(i>=q.length)return result(score,q.length,()=>start(m));
+ const x=q[i],ch=choices(x);
+ const title={en:'看英選中',zh:'看中選英',listen:'聽音辨字',cloze:'例句填空'}[m];
+ const prompt=m==='en'?`<div class="big">${x.w}</div>`:m==='zh'?`<div class="big">${T(x)}</div>`:m==='listen'?`<div style="text-align:center"><button class="pri" data-say>播放發音</button><p class="mute">沒聲音請確認音量，或改玩其他模式</p></div>`:`<p style="font-size:1.2rem">${esc(x.ex.replace(new RegExp('\\b'+x.w+'\\b','i'),'_____'))}</p><p class="mute">${esc(x.exzh)}</p>`;
+ screen(`${head(title,`${i+1}/${q.length} · 得分 ${score}`)}<div class="card">${prompt}</div><div class="opts">${ch.map((c,j)=>`<button data-o="${j}">${esc(m==='en'?T(c):c.w)}</button>`).join('')}</div><div id="fb"></div>`);
+ back();if(m==='listen'){$('[data-say]').onclick=()=>say(x.w);say(x.w)}
+ el('[data-o]',b=>{
+  const ok=ch[b.dataset.o]===x;mark(x,ok);
+  app.querySelectorAll('[data-o]').forEach(o=>{o.disabled=true;if(ch[o.dataset.o]===x)o.classList.add('ok')});
+  if(!ok)b.classList.add('no');
+  $('#fb').innerHTML=`<div class="fb"><b>${x.w}</b> ${esc(T(x))}\n${esc(x.ex||'')}\n${esc(x.exzh||'')}</div><div class="row"><button data-say2>發音</button><button class="pri" data-next>下一題</button></div>`;
+  $('[data-say2]').onclick=()=>say(x.w);$('[data-next]').onclick=()=>quiz(m,q,i+1,score+ok);
+ });
+}
+const rankKey=()=>[...S.lv].sort().join('+')+':'+S.range.t+':'+(S.range.k??'');
+const ranks=()=>((S.rank=S.rank||{})[rankKey()]||[]);
+function board(mine){const r=ranks();return `<div class="card" style="margin-top:14px"><b>🏆 ${esc(rangeName())} 最快紀錄</b>${r.length?r.map((e,i)=>`<div style="display:flex;gap:10px;padding:6px 8px;border-radius:10px;${e===mine?'background:var(--hi);font-weight:800':''}"><span style="width:2em">${['🥇','🥈','🥉'][i]||i+1}</span><span style="flex:1">${e.s.toFixed(1)} 秒</span><span class="mute" style="${e===mine?'color:inherit':''}">錯 ${e.m} 次 · ${e.d}</span></div>`).join(''):'<p class="mute">還沒有紀錄，來當第一名。</p>'}</div>`}
+function match(q){
+ const tiles=shuf(q.flatMap(x=>[{x,t:x.w,en:1},{x,t:T(x),en:0}]));let first=null,left=q.length,miss=0,lock=false;const t0=Date.now();
+ screen(`${head('配對樂','<span id="clk">0</span> 秒')}<div class="match">${tiles.map((c,j)=>`<button data-c="${j}">${esc(c.t)}</button>`).join('')}</div><p class="mute" id="ms" style="margin-top:10px">點一個英文和它的中文。</p><div id="bd">${board()}</div>`);
+ back();timer=setInterval(()=>{const c=$('#clk');if(c)c.textContent=(Date.now()-t0)/1000|0},250);
+ el('[data-c]',b=>{
+  if(lock||b===first)return;const c=tiles[b.dataset.c];
+  if(!first){first=b;b.classList.add('sel');return}
+  const a=tiles[first.dataset.c],f=first;first=null;f.classList.remove('sel');
+  if(a.en!==c.en&&(a.x===c.x||a.x.zh===c.x.zh)){f.classList.add('done');b.classList.add('done');add('known',c.x.w);say((c.en?c:a).t);
+   if(!--left){clearInterval(timer);const sec=Math.round((Date.now()-t0)/100)/10,d=new Date(),e={s:sec,m:miss,d:`${d.getMonth()+1}/${d.getDate()}`};
+    /* 不足 6 組的範圍也照記，排名只看時間 */
+    const top=[...ranks(),e].sort((a,b)=>a.s-b.s||a.m-b.m).slice(0,5);S.rank[rankKey()]=top;save();
+    const no=top.indexOf(e);$('#clk').textContent=sec;$('#bd').innerHTML=board(e);
+    $('#ms').innerHTML=`<b>完成！${sec.toFixed(1)} 秒，配錯 ${miss} 次。${no===0?'新紀錄！':no>0?`第 ${no+1} 名。`:'這次沒進前五。'}</b><span class="row"><button class="pri" data-again>再玩一次</button></span>`;$('[data-again]').onclick=()=>start('match')}}
+  else{miss++;lock=true;f.classList.add('no');b.classList.add('no');setTimeout(()=>{f.classList.remove('no');b.classList.remove('no');lock=false},500)}
+ });
+}
+function spell(q,i,score){
+ if(i>=q.length)return result(score,q.length,()=>start('spell'));
+ const x=q[i],L=shuf([...x.w]);let used=[],done=false,hint=false;
+ screen(`${head('拼字王',`${i+1}/${q.length} · 得分 ${score}`)}<div class="card" style="text-align:center"><div class="big">${esc(T(x))}</div><div class="mute">${x.w.length} 個字母</div><div class="big" id="ans" style="margin-top:12px;letter-spacing:.1em"></div></div>
+ <div class="letters">${L.map((c,j)=>`<button data-l="${j}">${c}</button>`).join('')}</div><div class="row"><button data-undo>刪除</button><button data-hint>提示首字母</button><button data-give>看答案</button></div><div id="fb"></div>`);
+ back();
+ const draw=()=>{$('#ans').textContent=used.map(j=>L[j]).join('')+'_'.repeat(x.w.length-used.length);app.querySelectorAll('[data-l]').forEach(b=>b.disabled=done||used.includes(+b.dataset.l))};
+ const finish=ok=>{done=true;mark(x,ok);draw();$('#fb').innerHTML=`<div class="fb">${ok?'答對了！':'正解：'}<b>${x.w}</b>\n${esc(x.ex||'')}\n${esc(x.exzh||'')}</div><div class="row"><button class="pri" data-next>下一題</button></div>`;$('[data-next]').onclick=()=>spell(q,i+1,score+ok);say(x.w)};
+ el('[data-l]',b=>{if(done)return;used.push(+b.dataset.l);draw();if(used.length===x.w.length)finish(used.map(j=>L[j]).join('')===x.w&&!hint)});
+ $('[data-undo]').onclick=()=>{if(!done){used.pop();draw()}};
+ $('[data-hint]').onclick=()=>{if(!done){hint=true;used=[L.indexOf(x.w[0])];draw()}};
+ $('[data-give]').onclick=()=>{if(!done)finish(false)};
+ draw();
+}
+function rush(){
+ let score=0,combo=0,end=Date.now()+60000,p=shuf(pool()),i=0;
+ screen(`${head('60 秒挑戰','<span id="clk">60</span> 秒')}<div id="r"></div>`);back();
+ const over=()=>{const best=Math.max(S.best.rush||0,score);S.best.rush=best;save();screen(`${head('時間到')}<div class="card" style="text-align:center"><div class="big">${score} 分</div><p class="mute">最高紀錄 ${best} 分</p></div><div class="row"><button class="pri" data-again>再挑戰</button><button data-back>回遊戲資料夾</button></div>`);back();$('[data-again]').onclick=rush};
+ timer=setInterval(()=>{const s=Math.ceil((end-Date.now())/1000);if(s<=0)return over();$('#clk').textContent=s},200);
+ const next=()=>{if(i>=p.length){p=shuf(p);i=0}const x=p[i++],ch=choices(x),r=$('#r');if(!r)return;
+  r.innerHTML=`<p class="mute" style="text-align:center">得分 ${score} · 連對 ${combo}</p><div class="card big">${x.w}</div><div class="opts">${ch.map((c,j)=>`<button data-o="${j}">${esc(T(c))}</button>`).join('')}</div>`;
+  let locked=false;el('[data-o]',b=>{if(locked)return;locked=true;const ok=ch[b.dataset.o]===x;mark(x,ok);if(ok){combo++;score+=combo>=5?2:1;b.classList.add('ok')}else{combo=0;b.classList.add('no');r.querySelectorAll('[data-o]').forEach(o=>{if(ch[o.dataset.o]===x)o.classList.add('ok')})}
+   setTimeout(()=>{if(r.isConnected)next()},ok?250:900)})};
+ next();
+}
+
+/* ---- 查單字 ---- */
+function find(raw){
+ const w=raw.toLowerCase().replace(/’/g,"'").replace(/^'|'$/g,'');
+ const c=[w,IRR[w],w.replace(/'s$/,''),w.replace(/ies$/,'y'),w.replace(/ied$/,'y'),w.replace(/es$/,''),w.replace(/s$/,''),w.replace(/d$/,''),w.replace(/ed$/,''),w.replace(/ing$/,''),w.replace(/ing$/,'e'),w.replace(/(.)\1(ed|ing)$/,'$1'),w.replace(/ly$/,''),w.replace(/r$/,''),w.replace(/er$/,'')];
+ for(const k of c){if(!k)continue;if(MAP.has(k))return{k,m:MAP.get(k)};if(DICT.has(k))return{k,zh:DICT.get(k)}}
+ return null;
+}
+const links=w=>{const e=encodeURIComponent(w);return `<p class="mute">完整解釋：<a href="https://dictionary.cambridge.org/zht/詞典/英語-漢語-繁體/${e}" target="_blank" rel="noopener">劍橋英漢字典</a> · <a href="https://tw.dictionary.search.yahoo.com/search?p=${e}" target="_blank" rel="noopener">Yahoo 字典</a></p>`};
+function entry(x){return `<div class="card"><b style="font-size:1.3rem">${x.w}</b> <span class="mute">${x.tags.map(t=>LV[t]).join('、')}</span><div>${esc(T(x))}</div><div style="margin-top:6px">${esc(x.ex||'')}</div><div class="mute">${esc(x.exzh||'')}</div><div class="row"><button data-say="${x.w}">發音</button><button data-fav="${x.w}">${saved(x.w)?'已收藏':'收藏'}</button></div></div>`}
+function wire(root){root.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>say(b.dataset.say));root.querySelectorAll('[data-fav]').forEach(b=>b.onclick=()=>{const w=b.dataset.fav;chooser(w,()=>b.textContent=saved(w)?'已收藏':'收藏')})}
+function dict(){
+ screen(`<h1><mark>查單字</mark></h1><p class="mute">輸入英文或中文。</p><input type="text" id="q" placeholder="例如 improve 或 改善" autocomplete="off" autocapitalize="off"><div id="res" style="margin-top:12px"></div>`);
+ const q=$('#q'),r=$('#res');
+ q.oninput=()=>{
+  const v=q.value.trim().toLowerCase();if(!v){r.innerHTML='';return}
+  const zh=/[\u4e00-\u9fff]/.test(v);
+  const hit=WORDS.filter(x=>zh?x.zh.includes(v):x.w.toLowerCase().startsWith(v)).sort((a,b)=>(b.w.toLowerCase()===v)-(a.w.toLowerCase()===v)).slice(0,8);
+  let h=hit.map(entry).join('');
+  if(!zh){const f=find(v);if(f&&!f.m&&!hit.length)h=`<div class="card"><b>${esc(f.k)}</b><div>${esc(f.zh)}</div></div>`;
+   h+=(h?'':`<div class="card">字庫沒有「${esc(v)}」，請用下方字典查。</div>`)+links(v)}
+  else if(!h)h='<div class="card">字庫找不到這個中文。</div>';
+  r.innerHTML=h;wire(r);
+ };
+}
+/* 點文章裡的字 */
+const tap=s=>esc(s).replace(/&#39;/g,"'").replace(/__(\d)__|___|([A-Za-zé]+(?:['-][A-Za-z]+)*)/g,(m,n,w)=>w?`<span class="w" tabindex="0" role="button">${w}</span>`:n?`<span class="blank">（${n}）</span>`:m);
+function popup(w){
+ const f=find(w);
+ pop.innerHTML=(f?.m?entry(f.m):`<b style="font-size:1.2rem">${esc(f?f.k:w)}</b><div>${f?esc(f.zh):'字庫沒有這個字'}</div>`)+links(f?f.k:w)+'<button data-close style="width:100%;margin-top:8px">關閉</button>';
+ pop.hidden=false;wire(pop);pop.querySelector('[data-close]').onclick=()=>pop.hidden=true;
+}
+app.addEventListener('click',e=>{const w=e.target.closest('.w');if(w){e.stopPropagation();e.preventDefault();popup(w.textContent)}},true);
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('w'))popup(e.target.textContent)});
+
+/* ---- 考試專區 ---- */
+function exam(k){
+ const E=EXAM[k];
+ screen(`<h1><mark>${E.name}</mark></h1><p class="mute">${E.note}</p><p class="mute">文章和題目裡的英文字，點一下就能查。</p><div class="opts" style="margin-top:12px">${E.parts.map((p,i)=>`<button data-p="${i}"><b>${p.t}</b> <span class="mute">${S.exam[p.id]?'上次 '+S.exam[p.id]:'尚未練習'}</span></button>`).join('')}</div>`);
+ el('[data-p]',b=>part(k,E.parts[b.dataset.p]));
+}
+function part(k,p){
+ const done=t=>{S.exam[p.id]=t;save()};
+ if(p.type==='bank')return bank(k,p,done);
+ let i=0,score=0,total=0;
+ const step=()=>{
+  if(i>=p.qs.length){const t=total?`${score}/${total}`:'已完成';done(t);screen(`${head(p.t)}<div class="card" style="text-align:center"><div class="big">${t}</div><p>${total?'完成這一大題。':'翻譯題請對照參考答案自行檢查。'}</p></div><button class="pri" data-back>回專區</button>`);return back(()=>exam(k))}
+  const q=p.qs[i],type=q.type||p.type;
+  screen(`${head(p.t,`${i+1}/${p.qs.length}`)}${p.text?`<div class="card pass">${tap(p.text)}</div>`:''}<div id="q"></div><div id="fb"></div>`);
+  back(()=>exam(k));
+  const box=$('#q');
+  const end=(ok,msg,graded=true)=>{if(graded){total++;score+=ok}
+   $('#fb').innerHTML=`<div class="fb">${graded?(ok?'<b style="color:var(--ok)">答對了</b>\n':'<b style="color:var(--no)">再看一下</b>\n'):''}${msg}</div><div class="row"><button class="pri" data-next>下一題</button></div>`;
+   $('[data-next]').onclick=()=>{i++;step()}};
+  if(type==='mc'){
+   const o=shuf(q.o);
+   box.innerHTML=`<p style="white-space:pre-line;margin:0 0 10px">${tap(q.q)}</p><div class="opts">${o.map((t,j)=>`<button data-o="${j}">${tap(t)}</button>`).join('')}</div><p class="mute">作答前點文章或題目裡的字可查字義。</p>`;
+   box.querySelectorAll('[data-o]').forEach(b=>b.onclick=e=>{
+    const ok=o[b.dataset.o]===q.o[0];
+    box.querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(o[x.dataset.o]===q.o[0])x.classList.add('ok')});
+    if(!ok)b.classList.add('no');end(ok,tap(q.x))});
+   /* 選項文字不攔截點擊，讓整顆按鈕可作答 */
+   box.querySelectorAll('[data-o] .w').forEach(s=>{s.className='';s.removeAttribute('tabindex');s.removeAttribute('role')});
+  }else if(type==='fill'||type==='short'){
+   box.innerHTML=`<p style="white-space:pre-line;margin-bottom:10px">${tap(q.q)}</p><input type="text" autocomplete="off" autocapitalize="off" aria-label="你的答案"><div class="row"><button class="pri">送出</button></div>`;
+   const inp=box.querySelector('input'),btn=box.querySelector('.pri');
+   const norm=s=>s.toLowerCase().replace(/[^a-z]+/g,' ').replace(/^(the )/,'').trim();
+   const sub=()=>{if(!inp.value.trim()||btn.disabled)return;btn.disabled=inp.disabled=true;end(q.a.some(a=>norm(a)===norm(inp.value)),`正解：${esc(q.a[0])}\n${tap(q.x)}`)};
+   btn.onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
+  }else if(type==='multi'){
+   const o=shuf(q.o),right=new Set(q.o.slice(0,q.n)),pick=new Set();
+   box.innerHTML=`<p style="margin-bottom:10px">${q.q}</p><div class="opts">${o.map((t,j)=>`<button data-o="${j}" aria-pressed="false">${esc(t)}</button>`).join('')}</div><div class="row"><button class="pri" data-ok>送出</button></div>`;
+   box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const t=o[b.dataset.o];pick.has(t)?pick.delete(t):pick.add(t);b.classList.toggle('sel');b.setAttribute('aria-pressed',pick.has(t))});
+   box.querySelector('[data-ok]').onclick=e=>{if(!pick.size)return;e.target.disabled=true;box.querySelectorAll('[data-o]').forEach(b=>{const t=o[b.dataset.o];b.disabled=true;b.classList.remove('sel');if(right.has(t))b.classList.add('ok');else if(pick.has(t))b.classList.add('no')});
+    end(pick.size===right.size&&[...pick].every(t=>right.has(t)),`綠色為正確選項。${esc(q.x)}`)};
+  }else if(type==='order'){
+   const words=q.a.split(' '),o=shuf(words);let used=[];
+   box.innerHTML=`<p>${q.zh}</p><div class="card" id="line" style="min-height:64px;margin-top:8px"></div><div class="letters">${o.map((t,j)=>`<button data-o="${j}">${t}</button>`).join('')}</div><div class="row"><button data-undo>刪除</button><button class="pri" data-ok>送出</button></div>`;
+   const draw=()=>{box.querySelector('#line').textContent=used.map(j=>o[j]).join(' ');box.querySelectorAll('[data-o]').forEach(b=>b.disabled=used.includes(+b.dataset.o))};
+   box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{used.push(+b.dataset.o);draw()});
+   box.querySelector('[data-undo]').onclick=()=>{used.pop();draw()};
+   box.querySelector('[data-ok]').onclick=()=>{if(used.length<o.length){box.querySelector('[data-ok]').textContent='還有字沒排完';return}
+    const ok=used.map(j=>o[j]).join(' ')===q.a;box.querySelectorAll('button').forEach(b=>b.disabled=true);end(ok,`正解：${esc(q.a.replace(/ ([.?])$/,'$1'))}\n${esc(q.x)}`)};
+  }else{
+   box.innerHTML=`<p style="margin-bottom:10px">${q.q}</p><textarea rows="3" aria-label="你的翻譯"></textarea><div class="row"><button class="pri">看參考答案</button></div>`;
+   box.querySelector('.pri').onclick=e=>{e.target.disabled=true;end(true,`參考答案（還有其他寫法）：\n${tap(q.a)}\n${tap(q.x)}`,false)};
+  }
+ };
+ step();
+}
+/* 文意選填、篇章結構 */
+function bank(k,p,done){
+ const opts=shuf(p.bank),ans=p.a.map(()=>null);let cur=0,checked=false;
+ const draw=()=>{
+  const y=scrollY;
+  const txt=tap(p.text).replace(/<span class="blank">（(\d)）<\/span>/g,(m,n)=>{const j=n-1,c=checked?(ans[j]===p.a[j]?'ok':'no'):j===cur?'sel':'';return `<button class="blank ${c}" data-b="${j}">（${n}）${ans[j]!==null?esc(ans[j]):''}</button>`});
+  screen(`${head(p.t)}<div class="card pass">${txt}</div>${checked?'':`<p class="mute">先點空格，再點選項。每個選項只用一次，有多餘的干擾項。</p><div class="${p.id==='gs-w'?'chips':'opts'}">${opts.map((t,j)=>`<button data-o="${j}" ${ans.includes(t)?'aria-pressed="true"':''}>${esc(t)}</button>`).join('')}</div><div class="row"><button class="pri" data-ok ${ans.includes(null)?'disabled':''}>交卷</button></div>`}<div id="fb"></div>`);
+  scrollTo(0,y);back(()=>exam(k));
+  el('[data-b]',b=>{if(!checked){cur=+b.dataset.b;ans[cur]=null;draw()}});
+  el('[data-o]',b=>{const t=opts[b.dataset.o];const old=ans.indexOf(t);if(old>=0)ans[old]=null;ans[cur]=t;const n=ans.indexOf(null);if(n>=0)cur=n;draw()});
+  el('[data-ok]',()=>{checked=true;const s=p.a.filter((a,j)=>a===ans[j]).length;done(`${s}/${p.a.length}`);draw()});
+  if(checked){const s=p.a.filter((a,j)=>a===ans[j]).length;$('#fb').innerHTML=`<div class="fb"><b>得分 ${s}/${p.a.length}</b>\n${p.a.map((a,j)=>`（${j+1}）${esc(a)}\n${esc(p.x[j])}`).join('\n\n')}</div><div class="row"><button class="pri" data-back2>回專區</button></div>`;el('[data-back2]',()=>exam(k))}
+ };
+ draw();
+}
+
+/* ---- 我的 ---- */
+const BG='vocab-daily-bg';
+function paint(u){let d=$('#bgimg');if(!d){d=document.createElement('div');d.id='bgimg';document.body.prepend(d)}
+  d.style.backgroundImage=u?`url(${u})`:'';document.body.classList.toggle('hasbg',!!u)}
+try{paint(localStorage.getItem(BG))}catch(e){}
+/* 從四邊往內清掉和邊框同色的區域；邊框顏色太雜就不動 */
+function cutout(c){const g=c.getContext('2d'),w=c.width,h=c.height,im=g.getImageData(0,0,w,h),d=im.data,edge=[];
+  for(let x=0;x<w;x++)edge.push(x,(h-1)*w+x);for(let y=1;y<h-1;y++)edge.push(y*w,y*w+w-1);
+  if(edge.filter(p=>d[p*4+3]<20).length>edge.length*.5)return 'had';
+  const med=k=>edge.map(p=>d[p*4+k]).sort((a,b)=>a-b)[edge.length>>1],r=med(0),gr=med(1),bl=med(2);
+  const near=p=>Math.hypot(d[p*4]-r,d[p*4+1]-gr,d[p*4+2]-bl)<48;
+  if(edge.filter(near).length<edge.length*.6)return 'busy';
+  const seen=new Uint8Array(w*h),st=edge.slice();
+  while(st.length){const p=st.pop();if(seen[p])continue;seen[p]=1;if(!near(p))continue;d[p*4+3]=0;
+    const x=p%w;if(x>0)st.push(p-1);if(x<w-1)st.push(p+1);if(p>=w)st.push(p-w);if(p<w*(h-1))st.push(p+w)}
+  g.putImageData(im,0,0);return 'cut'}
+function setBg(file){const im=new Image(),url=URL.createObjectURL(file);
+  im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
+    const res=cutout(c),note=res==='busy'?'這張背景太複雜，沒辦法自動去背，先原圖放上。':res==='cut'?'已去背。':'';
+    const u=c.toDataURL('image/png');paint(u);try{localStorage.setItem(BG,u);$('#bgm').textContent='換好了。'+note}catch(e){$('#bgm').textContent='換好了，但圖片太大存不起來，重開後會消失。'+note}};
+  im.onerror=()=>{$('#bgm').textContent='這個檔案打不開，換一張照片試試。'};im.src=url}
+const MANUAL=[
+['選程度','第一頁點想複習的程度，可以複選。「統測精華」「學測精華」是一鍵組合，「取消所有選擇」會全部清掉。選好按「下一步」。'],
+['選範圍','「單元」是每 100 字一組，「主題」是生活分類，「長得像的字」把容易混淆的放在一起。'],
+['單字卡','點卡片翻面看中文和詞性，左右滑分成會和不會，也可以退回、洗牌、自動播放。'],
+['學習與測驗','「學習」一次 7 個字，先選擇再拼寫。「測驗」固定 20 題，混合是非、選擇和手寫。'],
+['遊戲資料夾','看英選中、看中選英各 15 題，聽音、填空各 10 題，拼字 8 題，配對樂 6 組並記前 5 名。'],
+['收藏','按星星可以選要放進哪個資料夾。答錯的字會自動進「錯題本」。'],
+['查單字','下面的「查單字」可以輸入英文或中文。'],
+['統測、學測','下面兩個分頁是題型練習，題目是自編的，不是歷屆試題。'],
+['換背景','「我的」→「背景圖片」→ 從相簿選一張。單色背景會自動去背。'],
+['裝到 iPhone','用 Safari 打開網站 → 分享按鈕 → 「加入主畫面」。要先打開網站版才能用。'],
+['注意','紀錄只存在這台手機。清除瀏覽資料或換手機，紀錄會不見。']];
+function manual(){screen(`${head('使用說明書')}<video controls playsinline preload="metadata" src="tutorial.mp4" style="width:100%;max-height:70vh;border-radius:14px;background:#000;margin-bottom:12px"></video>${MANUAL.map(([t,d],i)=>`<div class="card" style="margin-bottom:10px"><b>${i+1}. ${t}</b><div>${d}</div></div>`).join('')}`);el('[data-back]',me)}
+function me(){
+ const card=(id,ico,hue)=>{const f=folderOf(id);return row(`data-open="${id}"`,ico,hue,esc(f.name),`${f.words.length} 字`)};
+ screen(`<h1><mark>我的紀錄</mark></h1><p class="mute">已答對過 ${S.known.length} / ${WORDS.length} 個字。</p>
+ <button data-help style="width:100%;margin-bottom:12px">📖 使用說明書（含影片）</button>
+ <div class="stack">${card('wrong','✕',5)}${card('fav','★',45)}${folders().map(f=>card(f.id,'📁',210)).join('')}</div>
+ <h2>新增資料夾</h2><div class="row" style="margin-top:0"><input type="text" maxlength="20" placeholder="例如：段考第一次" aria-label="新資料夾名稱"><button class="pri" data-add style="flex:0 0 80px">新增</button></div>
+ <h2>背景圖片</h2><p class="mute">深藍灰底，圖片放在下面正中間。單色背景的圖會自動去背。</p><label class="card" style="display:block;text-align:center;cursor:pointer">🖼️ 從相簿選一張<input type="file" accept="image/*" id="bgf" hidden></label><button data-bgx style="width:100%;margin-top:8px">移除圖片</button><p class="mute" id="bgm"></p>
+ <p class="mute" style="margin-top:20px">紀錄只存在這台裝置的瀏覽器。資料來源：大考中心高中英文參考詞彙表（分級）、TOEIC Service List（Browne &amp; Culligan，CC BY-SA 4.0）、ECDICT（中文釋義，MIT 授權，經簡轉繁）。</p>`);
+ el('[data-help]',manual);$('#bgf').onchange=e=>{const f=e.target.files[0];if(f)setBg(f)};el('[data-bgx]',()=>{paint('');try{localStorage.removeItem(BG)}catch(e){}$('#bgm').textContent='已移除。'});
+ const inp=app.querySelector('input[type=text]'),add=()=>{if(newFolder(inp.value))me()};
+ el('[data-add]',add);inp.onkeydown=e=>{if(e.key==='Enter')add()};
+ el('[data-open]',b=>folderView(b.dataset.open));
+}
+function folderView(id,n=50){
+ const f=folderOf(id);if(!f)return me();
+ const a=byWord(f.words),custom=id!=='wrong'&&id!=='fav',y=scrollY;
+ screen(`${head(esc(f.name),`${a.length} 字`)}${a.length?'<button class="pri" data-study style="width:100%;margin-bottom:12px">練這個資料夾</button>':`<div class="card">${id==='wrong'?'還沒有錯題。':'還沒有單字。在單字卡、單字清單或查單字按收藏，就能放進來。'}</div>`}
+ ${a.slice(0,n).map((x,i)=>`<div class="card term"><div><b>${esc(x.w)}</b><div>${esc(T(x))}</div></div><button data-say="${i}" aria-label="發音">🔊</button><button data-rm="${i}" aria-label="移除">✕</button></div>`).join('')}${a.length>n?'<button data-more style="width:100%">顯示更多</button>':''}
+ ${custom?'<button data-del style="width:100%;margin-top:20px;color:var(--no)">刪除這個資料夾</button>':''}`);
+ back(me);
+ el('[data-study]',()=>pick(id==='wrong'||id==='fav'?id:'folder',id));
+ el('[data-say]',b=>say(a[b.dataset.say].w));
+ el('[data-rm]',b=>{const k=f.words.indexOf(a[b.dataset.rm].w);if(k>=0)f.words.splice(k,1);save();folderView(id,n);scrollTo(0,y)});
+ el('[data-more]',()=>{folderView(id,n+50);scrollTo(0,y)});
+ let armed=false;el('[data-del]',b=>{if(!armed){armed=true;b.textContent='再按一次確定刪除（單字本身不會刪掉）';return}S.folders=folders().filter(x=>x.id!==id);save();me()});
+}
+go('home');
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
